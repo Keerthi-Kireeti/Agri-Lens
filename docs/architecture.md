@@ -6,13 +6,13 @@
 flowchart LR
     Browser[Responsive dashboard]
     API[FastAPI routes]
-    Fusion[Sample-dependent probability fusion]
-    K[Keyword Logistic Regression]
-    S[Statistical Random Forest]
-    C[Contextual word and character TF-IDF Logistic Regression]
-    DB[(SQLite history and document metadata)]
+    Fusion[Per-input topic score fusion]
+    K[Keyword multi-label models]
+    S[Statistical multi-label models]
+    C[Contextual word and character TF-IDF models]
+    DB[(SQLite analysis and document metadata)]
     FS[(Local uploaded documents)]
-    R[Measured model report and charts]
+    R[Measured evaluation report]
 
     Browser -->|text, TXT, PDF, DOCX| API
     API --> K
@@ -21,51 +21,50 @@ flowchart LR
     K --> Fusion
     S --> Fusion
     C --> Fusion
-    Fusion -->|label, probabilities, features, weights| API
+    Fusion -->|seven independent scores and selected topics| API
     API --> DB
     API --> FS
     API --> Browser
-    API --> R
+    R --> Browser
 ```
 
-## Classification and fusion workflow
+## Classification flow
 
 ```mermaid
 flowchart TD
     Input[Text or extracted document text]
-    Clean[Unicode normalization, URL and markup removal, whitespace cleanup]
-    Split[Published train, validation, and test partitions]
-    Streams[Keyword, statistical, and contextual feature streams]
-    Validate[Validation calibration and reliability]
-    Dynamic[Per-record entropy confidence and normalized weights]
-    Prediction[Fused wheat relevance probabilities]
+    Clean[Unicode normalization and cleanup]
+    Labels[Seven overlapping weak-label targets from source metadata]
+    Fit[Keyword, statistical, and contextual multi-label estimators]
+    Validate[Validation calibration, thresholds, and reliability]
+    Dynamic[Per-record confidence-adjusted component weights]
+    Scores[Independent score for each agricultural topic]
+    Review[Selected topics or Needs review]
     Persist[Prediction history and uploaded document storage]
-    Evaluate[Held-out metrics, confusion matrices, comparison chart]
+    Test[Untouched test metrics against source-derived labels]
 
-    Input --> Clean --> Streams --> Dynamic --> Prediction --> Persist
-    Split --> Streams
-    Streams --> Validate --> Dynamic
-    Split --> Evaluate
+    Input --> Clean --> Fit --> Dynamic --> Scores --> Review --> Persist
+    Labels --> Fit
+    Fit --> Validate --> Dynamic
+    Labels --> Test
 ```
 
-The contextual stream is learned from word unigrams/bigrams and character 2–5 grams. It is a local n-gram model rather than a hosted or pretrained embedding service. The keyword lexicon is explicit and multilingual; the statistical stream uses document length, lexical diversity, text structure, and agricultural term counts.
+The topics are crops, livestock, soil and water, weather, pests and disease, farm inputs, and markets and policy. Each topic has its own binary classifier in each feature stream. A document may receive multiple topics. Probabilities are independent and do not sum to one; if no score clears its validation-selected topic threshold, the application returns `Needs review`.
 
-For component `j` and record `i`, the current weight is proportional to:
+The contextual stream uses word unigrams/bigrams and character 2–5 grams. The keyword stream uses seven reviewable topic lexicons. The statistical stream uses document length, lexical diversity, punctuation, numeric content, and topic-term density.
 
-`validation_macro_f1(j) ^ selected_power × ((1 − selected_strength) + selected_strength × entropy_confidence(i, j))`
+For each input and component, binary entropy is averaged over the seven topic scores to estimate component certainty. A validation macro-F1 reliability prior is combined with that certainty, then normalized over the keyword, statistical, and contextual streams. The same input-specific component weights are applied to each topic's independent score. Validation records select temperature scaling, thresholds, confidence strength, and reliability power. The test records are reserved for final evaluation.
 
-Weights are normalized across the three component models for each record. Temperature scaling and the power/strength pair are selected using validation records. The test split is reserved for the reported final comparison.
+## Scope and limitations
 
-## Consolidated phase checklist
+The current training corpus is the English subset of permissive (CC0 and CC BY) records from the CGIAR Agrifood Research Corpus. Crop/livestock labels combine structured tags with existing keywords; the other topic labels use the existing keyword metadata and a versioned, explicit term map in `ml/pipeline.py`. Missing metadata is treated as negative. The corpus card says some tags are automatically assigned and that the corpus is not an evaluation benchmark. Model metrics therefore describe agreement with these weak source labels, not expert-reviewed or field-validated accuracy. See [data/README.md](../data/README.md) and the generated report for counts and the exact run.
+
+## Five-phase project checklist
 
 | Phase | Status | Evidence |
 |---|---|---|
-| 1. Complete ML pipeline | Complete | Three feature streams, four comparison algorithms, validation-calibrated fusion, saved model, held-out report |
-| 2. Backend and database | Complete | FastAPI routes, SQLite history/documents, validated upload and search paths |
-| 3. Frontend | Complete | Responsive overview, text analysis, feature weights, document library, history, and model evaluation |
-| 4. Integration and testing | Complete | API, model, storage, retrieval, history, static assets, and validation tests |
-| 5. Finalization and deployment | Complete | README, data provenance, diagrams, Docker files, measured report, clean-environment install check |
-
-## Known scope limits
-
-The roadmap did not include a separate abstract or class taxonomy. The model therefore uses the source dataset's wheat relevance binary labels. The source labels are automated, the corpus is multilingual, and the evaluation report gives aggregate metrics only. This build should not be presented as validated for other agricultural subject categories or for each language independently.
+| 1. Complete ML pipeline | Complete | Seven-output estimators, dynamic fusion, validation thresholds, model artifact, held-out report |
+| 2. Backend and database | Complete | FastAPI classification/upload APIs, migrated multi-topic history, document search and retrieval |
+| 3. Frontend | Complete | Responsive seven-topic dashboard, feature scores, dynamic weights, document library, history, evaluation |
+| 4. Integration and testing | Complete | API tests cover multi-topic scoring, fusion, validation, upload, storage, search, and history |
+| 5. Finalization and deployment | Complete | README, data provenance, architecture diagram, reports, Docker configuration, local run instructions |

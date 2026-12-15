@@ -9,47 +9,95 @@ from typing import Any, Iterable
 import numpy as np
 from scipy.sparse import hstack
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
 
 
-LABELS = {0: "Other topic", 1: "Wheat relevant"}
+TOPIC_KEYS = (
+    "crops",
+    "livestock",
+    "soil_water",
+    "weather",
+    "pests_disease",
+    "farm_inputs",
+    "markets_policy",
+)
+LABELS = dict(enumerate((
+    "Crops",
+    "Livestock",
+    "Soil & water",
+    "Weather",
+    "Pests & disease",
+    "Farm inputs",
+    "Markets & policy",
+)))
 
-# Small, reviewable vocabularies give the keyword stream a clear meaning.  The
-# contextual stream learns its own multilingual terms from the training split.
+# These terms are visible evidence features, not training labels. The supervised
+# estimators learn from the source corpus' topic metadata and use this lexicon as
+# one of three independent prediction streams.
 KEYWORD_GROUPS: dict[str, tuple[str, ...]] = {
-    "wheat_and_grains": (
-        "wheat", "wheats", "grain", "grains", "cereal", "cereals", "flour", "durum",
-        "قمح", "القمح", "قمحاً", "قمحا", "قمح", "trigo", "blé", "ble", "froment",
-        "weizen", "пшеница", "пшеницы", "пшеницу", "пшеницей", "trigo", "grano", "小麦", "小麦粉", "粮食",
-    ),
-    "farming_and_crops": (
-        "farm", "farmer", "farmers", "farming", "agriculture", "agricultural", "crop", "crops",
-        "مزرعة", "مزارع", "زراعة", "الفلاحة", "cultivo", "agricultura", "agriculture",
-        "landwirtschaft", "сельское", "agricultura", "农业", "农场", "农民", "种植",
-    ),
-    "production_and_harvest": (
-        "harvest", "yield", "sowing", "planting", "production", "cultivation", "seed", "seeds",
-        "حصاد", "محصول", "الإنتاج", "زراعة", "cosecha", "rendimiento", "récolte", "ertrag", "收获", "产量",
-    ),
-    "markets_and_trade": (
-        "price", "prices", "market", "markets", "export", "exports", "import", "imports", "trade",
-        "سعر", "أسعار", "تصدير", "صادرات", "السوق", "precio", "precios", "exportación", "marché", "价格", "市场", "出口", "贸易",
-    ),
-    "weather_and_water": (
-        "weather", "rain", "rainfall", "drought", "climate", "irrigation", "water", "temperature",
-        "مطر", "الجفاف", "المناخ", "المياه", "lluvia", "sequía", "climat", "pluie", "wasser", "气候", "降雨", "灌溉",
-    ),
-    "farm_inputs": (
-        "fertilizer", "fertiliser", "pesticide", "seed", "soil", "tractors", "machinery", "input",
-        "أسمدة", "سماد", "تربة", "fertilizante", "fertiliser", "engrais", "dünger", "化肥", "土壤",
+    "crops": (
+        "crop", "crops", "cultivar", "cultivars", "planting", "seedling", "harvest", "yield",
+        "crop production", "crop rotation", "plant breeding", "agronomy", "maize", "rice", "wheat",
+        "cassava", "sorghum", "legume", "horticulture", "orchard", "vegetable",
     ),
     "livestock": (
-        "livestock", "cattle", "dairy", "poultry", "sheep", "goat", "animal", "animals",
-        "ماشية", "أبقار", "أغنام", "ganado", "bétail", "vieh", "畜牧", "牲畜",
+        "livestock", "cattle", "dairy", "poultry", "sheep", "goat", "swine", "pig", "chicken",
+        "animal husbandry", "animal production", "animal health", "ruminant", "aquaculture", "fish farming",
     ),
-    "food_and_processing": (
-        "food", "bread", "bakery", "mill", "milling", "wheat flour", "nutrition", "food security",
-        "غذاء", "الخبز", "مطاحن", "alimento", "pan", "farine", "pain", "lebensmittel", "面粉", "食品",
+    "soil_water": (
+        "soil", "soils", "soil health", "soil fertility", "soil moisture", "water", "irrigation",
+        "water management", "groundwater", "watershed", "drainage", "erosion", "water quality",
+    ),
+    "weather": (
+        "weather", "climate", "climate change", "rainfall", "precipitation", "drought", "flood",
+        "temperature", "heatwave", "frost", "meteorological", "extreme weather", "el nino",
+    ),
+    "pests_disease": (
+        "pest", "pests", "disease", "diseases", "pathogen", "virus", "insect", "weed", "fungus",
+        "fungal", "plant pathology", "animal disease", "plant protection", "crop protection", "epidemic",
+    ),
+    "farm_inputs": (
+        "fertilizer", "fertiliser", "fertilizers", "fertilisers", "pesticide", "pesticides", "seed",
+        "seeds", "manure", "nutrient", "agrochemical", "machinery", "tractor", "farm input", "feed",
+    ),
+    "markets_policy": (
+        "market", "markets", "price", "prices", "trade", "export", "import", "value chain", "supply",
+        "demand", "policy", "policies", "government", "subsidy", "subsidies", "agricultural finance",
+        "agricultural economics", "livelihood", "food security",
+    ),
+}
+
+# Labels are derived only from controlled crop/livestock tags and existing
+# dataset keywords. Keeping this mapping here makes the weak-label rules
+# reviewable and allows the report to identify their provenance.
+METADATA_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "crops": (
+        "crop", "crops", "cropping", "cultivation", "planting", "plant breeding", "horticulture",
+        "agronomy", "crop production", "crop improvement", "seedling", "harvest",
+    ),
+    "livestock": (
+        "livestock", "animal production", "animal husbandry", "animal health", "cattle", "dairy",
+        "poultry", "sheep", "goat", "ruminant", "swine", "pig", "chicken", "aquaculture",
+    ),
+    "soil_water": (
+        "soil", "water", "irrigation", "soil health", "soil fertility", "soil moisture", "water management",
+        "groundwater", "watershed", "drainage", "erosion", "water quality", "water resources",
+    ),
+    "weather": (
+        "weather", "climate", "climate change", "rainfall", "precipitation", "drought", "flood",
+        "temperature", "heatwave", "frost", "meteorological", "extreme weather", "el nino",
+    ),
+    "pests_disease": (
+        "pest", "pests", "disease", "diseases", "pathogen", "virus", "insect", "weed", "fungus",
+        "fungal", "plant pathology", "animal disease", "plant protection", "crop protection", "epidemic",
+    ),
+    "farm_inputs": (
+        "fertilizer", "fertiliser", "pesticide", "pesticides", "seed", "seeds", "manure", "nutrient",
+        "agrochemical", "machinery", "tractor", "farm input", "feed",
+    ),
+    "markets_policy": (
+        "market", "markets", "price", "prices", "trade", "export", "import", "value chain", "supply",
+        "demand", "policy", "policies", "government", "subsidy", "subsidies", "agricultural finance",
+        "agricultural economics", "livelihood", "food security",
     ),
 }
 
@@ -57,14 +105,18 @@ _WORD_RE = re.compile(r"[\w\u0600-\u06ff]+", re.UNICODE)
 _CJK_RE = re.compile(r"[\u3400-\u9fff]+")
 _SENTENCE_RE = re.compile(r"[.!?؟。؛]+")
 _STOPWORDS = frozenset((
-    "the", "and", "for", "with", "from", "that", "this", "was", "were", "are", "has", "have", "had", "not", "but", "its", "into", "than", "then", "their", "they", "them", "will", "would", "could", "about", "after", "before", "over", "under", "between", "while", "also", "said", "one", "two", "new", "per", "according", "de", "la", "el", "los", "las", "del", "una", "uno", "por", "para", "con", "que", "como", "mais", "mais", "des", "les", "une", "dans", "pour", "sur", "est", "sont", "avec", "qui", "من", "في", "على", "عن", "إلى", "الى", "مع", "هذا", "هذه", "التي", "الذي", "كان", "كانت", "كما", "أن", "ان", "وهو", "وهي", "и", "в", "на", "с", "по", "для", "что", "это", "как", "его", "ее", "они", "к", "из", "не", "农", "的", "了", "在", "和", "是", "为", "与", "将", "对", "中", "也", "及", "等", "后", "年",
+    "the", "and", "for", "with", "from", "that", "this", "was", "were", "are", "has", "have", "had",
+    "not", "but", "its", "into", "than", "then", "their", "they", "them", "will", "would", "could",
+    "about", "after", "before", "over", "under", "between", "while", "also", "said", "one", "two",
+    "new", "per", "according", "de", "la", "el", "los", "las", "del", "una", "uno", "por", "para",
+    "con", "que", "como", "mais", "des", "les", "une", "dans", "pour", "sur", "est", "sont", "avec",
+    "qui", "من", "في", "على", "عن", "إلى", "الى", "مع", "هذا", "هذه", "التي", "الذي", "كان", "كانت",
+    "как", "это", "农", "的", "了", "在", "和", "是", "为", "与", "将", "对", "中", "也", "及", "等", "后", "年",
 ))
 _STAT_NAMES = (
-    "char_count", "word_count", "unique_word_ratio", "mean_word_length", "sentence_count",
-    "digit_ratio", "punctuation_ratio", "uppercase_ratio", "line_count", "question_marks",
-    "exclamation_marks", "numeric_token_ratio", "wheat_and_grains_count",
-    "farming_and_crops_count", "production_and_harvest_count", "markets_and_trade_count",
-    "weather_and_water_count", "farm_inputs_count", "livestock_count", "food_and_processing_count",
+    "char_count", "word_count", "unique_word_ratio", "mean_word_length", "sentence_count", "digit_ratio",
+    "punctuation_ratio", "uppercase_ratio", "line_count", "question_marks", "exclamation_marks",
+    "numeric_token_ratio", *[f"{name}_count" for name in KEYWORD_GROUPS],
 )
 
 
@@ -78,8 +130,6 @@ def clean_text(text: str) -> str:
 
 def _tokens(text: str) -> list[str]:
     normalized = clean_text(text)
-    # Chinese text in the source is not space-delimited. Overlapping bigrams keep
-    # the statistics and visible keyword list useful without an external tokenizer.
     normalized = _CJK_RE.sub(
         lambda match: " " + " ".join(
             match.group(0)[index:index + 2]
@@ -90,39 +140,40 @@ def _tokens(text: str) -> list[str]:
     return [token.casefold() for token in _WORD_RE.findall(normalized)]
 
 
+def _contains_term(folded: str, token_set: set[str], term: str) -> bool:
+    term = term.casefold()
+    if " " in term or not term.isascii():
+        return term in folded
+    return term in token_set
+
+
 def keyword_matrix(texts: Iterable[str]) -> np.ndarray:
-    """Counts and normalized presence values for the reviewed agricultural lexicon."""
+    """Counts and presence values for the seven reviewed topic vocabularies."""
     out: list[list[float]] = []
-    lexicons = [(name, tuple(term.casefold() for term in terms)) for name, terms in KEYWORD_GROUPS.items()]
+    lexicons = [tuple(term.casefold() for term in terms) for terms in KEYWORD_GROUPS.values()]
     for text in texts:
         tokens = _tokens(text)
-        folded = clean_text(text).casefold()
         token_set = set(tokens)
+        folded = clean_text(text).casefold()
         row: list[float] = []
-        for _, terms in lexicons:
-            hits = sum(
-                1 for term in terms
-                if (term in folded if " " in term or not term.isascii() else term in token_set)
-            )
+        for terms in lexicons:
+            hits = sum(_contains_term(folded, token_set, term) for term in terms)
             row.extend((float(hits), float(hits > 0)))
         out.append(row)
     return np.asarray(out, dtype=np.float32)
 
 
 def statistic_matrix(texts: Iterable[str]) -> np.ndarray:
-    """Transparent length, structure, and lexicon-density features."""
+    """Transparent length, structure, and topic-term density features."""
     out: list[list[float]] = []
-    names = list(KEYWORD_GROUPS)
     for original in texts:
         text = clean_text(original)
         tokens = _tokens(text)
         words = max(len(tokens), 1)
-        unique = len(set(tokens))
         chars = max(len(text), 1)
         groups = keyword_matrix([text])[0]
-        raw_counts = groups[0::2]
         row = [
-            float(len(text)), float(len(tokens)), unique / words,
+            float(len(text)), float(len(tokens)), len(set(tokens)) / words,
             float(np.mean([len(token) for token in tokens])) if tokens else 0.0,
             float(max(1, len(_SENTENCE_RE.findall(text)))),
             sum(ch.isdigit() for ch in text) / chars,
@@ -132,7 +183,7 @@ def statistic_matrix(texts: Iterable[str]) -> np.ndarray:
             float(text.count("?") + text.count("؟")), float(text.count("!")),
             sum(token.isdigit() for token in tokens) / words,
         ]
-        row.extend(float(value) for value in raw_counts[:len(names)])
+        row.extend(float(value) for value in groups[0::2])
         out.append(row)
     return np.asarray(out, dtype=np.float32)
 
@@ -150,31 +201,45 @@ def contextual_features() -> tuple[TfidfVectorizer, TfidfVectorizer]:
     return word, char
 
 
-def fit_contextual(texts: list[str], labels: Iterable[int]) -> tuple[TfidfVectorizer, TfidfVectorizer, Any, Any, Any]:
+def fit_contextual(texts: list[str], labels: np.ndarray) -> tuple[TfidfVectorizer, TfidfVectorizer, Any, Any, Any]:
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.multioutput import MultiOutputClassifier
+
     word, char = contextual_features()
     word_matrix = word.fit_transform(texts)
     char_matrix = char.fit_transform(texts)
     matrix = hstack((word_matrix, char_matrix), format="csr", dtype=np.float32)
-    model = LogisticRegression(alpha=1.0 / 3.0, max_iter=700, class_weight="balanced", solver="newton-cg", random_state=42)
-    model.fit(matrix, np.asarray(list(labels), dtype=np.int64))
+    estimator = LogisticRegression(
+        max_iter=700, class_weight="balanced", solver="liblinear", random_state=42,
+    )
+    model = MultiOutputClassifier(estimator, n_jobs=1)
+    model.fit(matrix, labels.astype(np.int32))
     return word, char, model, word_matrix, matrix
 
 
-def softmax_temperature(probabilities: np.ndarray, temperature: float) -> np.ndarray:
-    """Temperature scale already normalized class probabilities."""
-    p = np.clip(np.asarray(probabilities, dtype=np.float64), 1e-9, 1.0)
-    logits = np.log(p) / max(float(temperature), 1e-6)
-    logits -= logits.max(axis=1, keepdims=True)
-    scaled = np.exp(logits)
-    return scaled / scaled.sum(axis=1, keepdims=True)
+def positive_probabilities(model: Any, matrix: Any) -> np.ndarray:
+    """Return a dense (records, topics) matrix from sklearn multioutput models."""
+    probabilities = model.predict_proba(matrix)
+    columns = []
+    for estimator, values in zip(model.estimators_, probabilities):
+        classes = list(estimator.classes_)
+        positive_index = classes.index(1) if 1 in classes else None
+        columns.append(values[:, positive_index] if positive_index is not None else np.zeros(values.shape[0]))
+    return np.column_stack(columns).astype(np.float64)
 
 
-def entropy_confidence(probabilities: np.ndarray) -> np.ndarray:
-    p = np.clip(np.asarray(probabilities, dtype=np.float64), 1e-12, 1.0)
-    if p.shape[1] <= 1:
-        return np.ones(p.shape[0], dtype=np.float64)
-    entropy = -(p * np.log(p)).sum(axis=1)
-    return np.clip(1.0 - entropy / math.log(p.shape[1]), 0.0, 1.0)
+def scale_binary_probabilities(probabilities: np.ndarray, temperature: float) -> np.ndarray:
+    """Temperature scaling for independent Bernoulli topic scores."""
+    p = np.clip(np.asarray(probabilities, dtype=np.float64), 1e-8, 1.0 - 1e-8)
+    logits = np.log(p / (1.0 - p)) / max(float(temperature), 1e-6)
+    return 1.0 / (1.0 + np.exp(-np.clip(logits, -40.0, 40.0)))
+
+
+def topic_uncertainty_confidence(probabilities: np.ndarray) -> np.ndarray:
+    """Mean certainty across independent topic scores for each input record."""
+    p = np.clip(np.asarray(probabilities, dtype=np.float64), 1e-12, 1.0 - 1e-12)
+    entropy = -(p * np.log(p) + (1.0 - p) * np.log(1.0 - p)) / math.log(2.0)
+    return np.clip(1.0 - entropy.mean(axis=1), 0.0, 1.0)
 
 
 def fuse_probabilities(
@@ -183,21 +248,18 @@ def fuse_probabilities(
     confidence_strength: float = 0.85,
     reliability_power: float = 1.0,
 ) -> tuple[np.ndarray, dict[str, list[float]]]:
-    """Fuse streams with per-record confidence-adjusted component weights."""
+    """Fuse independent topic scores with sample-dependent component weights."""
     names = list(component_probabilities)
-    confidences = np.column_stack([entropy_confidence(component_probabilities[name]) for name in names])
-    base = np.asarray([max(float(reliabilities[name]), 1e-6) ** reliability_power for name in names], dtype=np.float64)
+    confidence = np.column_stack([topic_uncertainty_confidence(component_probabilities[name]) for name in names])
+    base = np.asarray([max(float(reliabilities[name]), 1e-6) ** reliability_power for name in names])
     strength = float(np.clip(confidence_strength, 0.0, 1.0))
-    # The confidence floor prevents an uncertain sample from deleting a feature stream.
-    weights = confidences * strength + (1.0 - strength)
-    weights *= base[None, :]
+    weights = ((1.0 - strength) + strength * confidence) * base[None, :]
     weights /= weights.sum(axis=1, keepdims=True)
     combined = sum(weights[:, i, None] * component_probabilities[name] for i, name in enumerate(names))
-    result = {name: weights[:, i].round(6).tolist() for i, name in enumerate(names)}
-    return combined, result
+    return combined, {name: weights[:, i].round(6).tolist() for i, name in enumerate(names)}
 
 
-def top_keywords(text: str, limit: int = 8) -> list[dict[str, Any]]:
+def top_keywords(text: str, limit: int = 10) -> list[dict[str, Any]]:
     tokens = _tokens(text)
     token_counts = Counter(token for token in tokens if len(token) > 2 and token not in _STOPWORDS)
     known = {term.casefold() for terms in KEYWORD_GROUPS.values() for term in terms}
@@ -211,4 +273,8 @@ def top_keywords(text: str, limit: int = 8) -> list[dict[str, Any]]:
 
 def public_statistics(text: str) -> dict[str, float | int]:
     values = statistic_matrix([text])[0].tolist()
-    return {name: (round(float(value), 4) if name not in {"char_count", "word_count", "sentence_count", "line_count", "question_marks", "exclamation_marks"} else int(value)) for name, value in zip(_STAT_NAMES, values)}
+    integer_names = {"char_count", "word_count", "sentence_count", "line_count", "question_marks", "exclamation_marks"}
+    return {
+        name: (round(float(value), 4) if name not in integer_names else int(value))
+        for name, value in zip(_STAT_NAMES, values)
+    }

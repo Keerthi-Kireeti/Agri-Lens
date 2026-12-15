@@ -4,6 +4,7 @@ __pycache__/
 *.py[cod]
 .env
 *.db
+data/raw/cgiar-permissive/
 uploads/*
 !uploads/.gitkeep
 models/*.tmp

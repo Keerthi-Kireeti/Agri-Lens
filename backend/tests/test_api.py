@@ -2,70 +2,76 @@ from __future__ import annotations
 
 import io
 from functools import lru_cache
-from pathlib import Path
-
-import pyarrow.parquet as pq
 from docx import Document
 import pymupdf
 
-
-ROOT = Path(__file__).resolve().parents[2]
-TEST_DATA = ROOT / "data" / "raw" / "test-00000-of-00001.parquet"
+from ml.pipeline import LABELS
 
 
 @lru_cache(maxsize=1)
-def official_examples() -> dict[int, str]:
-    rows = pq.read_table(TEST_DATA, columns=["chunk_text", "label"]).to_pylist()
-    examples = {}
-    for row in rows:
-        text = (row["chunk_text"] or "").strip()
-        if row["label"] not in examples and text:
-            examples[int(row["label"])] = text
-        if len(examples) == 2:
-            break
-    return examples
+def topic_texts() -> tuple[str, str]:
+    first = (
+        "Maize farmers report crop disease after irregular rainfall. Soil moisture and irrigation planning "
+        "are being reviewed while fertilizer costs and market prices rise."
+    )
+    second = (
+        "Dairy cattle and poultry production face feed shortages. Livestock health officials are monitoring "
+        "animal disease outbreaks and the government has announced a rural support policy."
+    )
+    return first, second
 
 
-def test_health_static_dashboard_and_measured_model_report(client):
+def test_health_dashboard_and_multilabel_evaluation_report(client):
     health = client.get("/api/health").json()
     assert health["status"] == "ok"
     assert health["model_ready"] is True
+    assert health["model_version"] == "2.0.0"
     assert client.get("/").status_code == 200
     assert client.get("/static/app.js").status_code == 200
     report = client.get("/api/model").json()
     assert report["available"] is True
-    assert report["split_counts"] == {"train": 3622, "validation": 759, "test": 762}
+    assert list(report["labels"].values()) == list(LABELS.values())
+    assert set(report["split_counts"]) == {"train", "validation", "test"}
     assert set(report["test_metrics"]) == {
         "contextual_logistic", "contextual_complement_nb", "contextual_linear_svm",
         "keyword_logistic", "statistical_random_forest", "dynamic_fusion",
     }
+    fused = report["test_metrics"]["dynamic_fusion"]
+    assert set(fused["per_topic"]) == set(LABELS.values())
+    assert report["dataset"]["annotation_note"]
     assert client.get("/api/report").status_code == 200
 
 
-def test_both_source_categories_classify_with_real_fusion_and_history(client):
-    examples = official_examples()
-    assert set(examples) == {0, 1}
+def test_independent_topic_scores_dynamic_fusion_and_history(client):
+    first, second = topic_texts()
     responses = []
-    for source_label in (0, 1):
-        response = client.post("/api/classify", json={"text": examples[source_label]})
+    for text in (first, second):
+        response = client.post("/api/classify", json={"text": text})
         assert response.status_code == 200, response.text
         result = response.json()
-        assert result["label_id"] in (0, 1)
-        assert set(result["probabilities"]) == {"Other topic", "Wheat relevant"}
-        assert abs(sum(result["probabilities"].values()) - 1.0) < 1e-5
+        assert set(result["probabilities"]) == set(LABELS.values())
+        assert set(result["thresholds"]) == set(LABELS.values())
+        assert all(0.0 <= score <= 1.0 for score in result["probabilities"].values())
+        assert isinstance(result["topics"], list)
+        assert set(result["topics"]).issubset(set(LABELS.values()))
         assert set(result["fusion_weights"]) == {"keyword", "statistical", "contextual"}
         assert abs(sum(result["fusion_weights"].values()) - 1.0) < 1e-5
+        assert set(result["component_probabilities"]) == {"keyword", "statistical", "contextual"}
         assert result["keywords"]
         assert result["statistics"]["word_count"] > 0
         responses.append(result)
     assert responses[0]["fusion_weights"] != responses[1]["fusion_weights"]
+    assert responses[0]["probabilities"] != responses[1]["probabilities"]
 
     history = client.get("/api/history").json()
     assert history["count"] == 2
     assert len({row["id"] for row in history["items"]}) == 2
-    analysis_only = client.post("/api/feature-analysis", json={"text": examples[1]}).json()
+    assert all(isinstance(row["topics"], list) for row in history["items"])
+    analysis_only = client.post("/api/feature-analysis", json={"text": first}).json()
     assert "fusion_weights" in analysis_only
     assert client.get("/api/history").json()["count"] == 2
+    topic_counts = client.get("/api/overview").json()["topic_counts"]
+    assert set(topic_counts) == set(LABELS.values())
 
 
 def test_validation_rejects_empty_or_oversized_text(client):
@@ -75,7 +81,7 @@ def test_validation_rejects_empty_or_oversized_text(client):
 
 
 def test_docx_upload_storage_search_preview_download_and_classification_history(client):
-    text = official_examples()[1]
+    text = topic_texts()[1]
     word = Document()
     word.add_paragraph(text)
     buffer = io.BytesIO()
@@ -89,7 +95,7 @@ def test_docx_upload_storage_search_preview_download_and_classification_history(
     result = uploaded.json()
     document = result["document"]
     assert document["name"] == "field-note.docx"
-    assert result["classification"]["label_id"] in (0, 1)
+    assert "probabilities" in result["classification"]
     assert client.get(f"/api/documents/{document['id']}").json()["text"] == text
     assert client.get(f"/api/documents/{document['id']}/download").content == original
     assert client.get("/api/documents?q=field-note").json()["count"] == 1
@@ -106,11 +112,11 @@ def test_upload_rejects_unsupported_format_and_search_can_find_document(client):
     rejected = client.post("/api/documents", files={"file": ("notes.csv", b"a,b\n1,2", "text/csv")})
     assert rejected.status_code == 415
     assert client.get("/api/documents/00000000-0000-0000-0000-000000000000").status_code == 404
-    assert client.get("/api/search", params={"q": "wheat"}).status_code == 200
+    assert client.get("/api/search", params={"q": "maize"}).status_code == 200
 
 
 def test_pdf_text_extraction_and_upload(client):
-    source = "Wheat contract prices moved after the harvest report."
+    source = "The maize crop had a strong harvest after rainfall and irrigation improvements."
     pdf = pymupdf.open()
     page = pdf.new_page()
     page.insert_text((72, 72), source)
@@ -118,9 +124,9 @@ def test_pdf_text_extraction_and_upload(client):
     pdf.close()
     response = client.post(
         "/api/documents",
-        files={"file": ("market-brief.pdf", original, "application/pdf")},
+        files={"file": ("field-report.pdf", original, "application/pdf")},
     )
     assert response.status_code == 200, response.text
     result = response.json()
-    assert result["document"]["name"] == "market-brief.pdf"
+    assert result["document"]["name"] == "field-report.pdf"
     assert result["classification"]["text_length"] == len(source)

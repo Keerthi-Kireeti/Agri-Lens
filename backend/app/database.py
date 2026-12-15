@@ -18,6 +18,7 @@ class ClassificationRecord(Base):
     document_id: Mapped[str | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"), nullable=True, index=True)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     predicted_label: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    predicted_topics: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     confidence: Mapped[float] = mapped_column(Float, nullable=False)
     probabilities: Mapped[dict] = mapped_column(JSON, nullable=False)
     fusion_weights: Mapped[dict] = mapped_column(JSON, nullable=False)

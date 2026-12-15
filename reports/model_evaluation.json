@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T04:14:07.408065+00:00",
-  "model_version": "1.0.0",
+  "generated_at": "2026-12-15T05:22:06.394665+00:00",
+  "model_version": "2.0.0",
   "training_environment": {
     "python": "3.14.0",
     "scikit_learn": "1.10.0",
@@ -9,545 +9,1689 @@
     "pyarrow": "26.0.1"
   },
   "dataset": {
-    "name": "FAO Data Lab AMIS Wheat Commodity Media Dataset",
-    "url": "https://huggingface.co/datasets/faodl/amis-agri-wheat",
-    "license": "MIT",
-    "annotation_note": "Dataset card describes GPT-5 nano automated annotations.",
-    "target": "wheat commodity relevance (0 = other topic, 1 = wheat relevant)",
-    "language_scope": "Multilingual; language-specific scores are not reported by the source splits."
-  },
-  "split_counts": {
-    "train": 3622,
-    "validation": 759,
-    "test": 762
-  },
-  "class_counts": {
-    "train": {
-      "Other topic": 2163,
-      "Wheat relevant": 1459
-    },
-    "validation": {
-      "Other topic": 486,
-      "Wheat relevant": 273
-    },
-    "test": {
-      "Other topic": 470,
-      "Wheat relevant": 292
+    "name": "CGIAR Agrifood Research Corpus (permissive CC0 / CC BY partitions)",
+    "url": "https://huggingface.co/datasets/CGIAR/agrifood-research-corpus",
+    "license": "Per-record; this run uses only CC0 and CC BY records from the permissive partitions",
+    "language_scope": "English records only",
+    "target": "Seven overlapping agricultural topics: Crops, Livestock, Soil & water, Weather, Pests & disease, Farm inputs, Markets & policy",
+    "annotation_note": "Weak labels: crop/livestock structured tags plus existing corpus keywords; other topics use existing corpus keywords. Missing tags are treated as negative. The dataset card states some tags are automatically assigned and the corpus is not an evaluation benchmark.",
+    "source_license_counts": {
+      "CC-BY": 26253,
+      "CC0": 153
     }
   },
-  "source_article_id_overlap": {
+  "labels": {
+    "0": "Crops",
+    "1": "Livestock",
+    "2": "Soil & water",
+    "3": "Weather",
+    "4": "Pests & disease",
+    "5": "Farm inputs",
+    "6": "Markets & policy"
+  },
+  "topic_keys": [
+    "crops",
+    "livestock",
+    "soil_water",
+    "weather",
+    "pests_disease",
+    "farm_inputs",
+    "markets_policy"
+  ],
+  "split_counts": {
+    "train": 18484,
+    "validation": 3961,
+    "test": 3961
+  },
+  "label_counts": {
+    "train": {
+      "Crops": 7074,
+      "Livestock": 4886,
+      "Soil & water": 2810,
+      "Weather": 5133,
+      "Pests & disease": 2041,
+      "Farm inputs": 1733,
+      "Markets & policy": 7665
+    },
+    "validation": {
+      "Crops": 1566,
+      "Livestock": 1070,
+      "Soil & water": 648,
+      "Weather": 1152,
+      "Pests & disease": 431,
+      "Farm inputs": 373,
+      "Markets & policy": 1601
+    },
+    "test": {
+      "Crops": 1485,
+      "Livestock": 1053,
+      "Soil & water": 631,
+      "Weather": 1105,
+      "Pests & disease": 426,
+      "Farm inputs": 387,
+      "Markets & policy": 1612
+    }
+  },
+  "source_record_id_overlap": {
     "train_validation": 0,
     "train_test": 0,
     "validation_test": 0
   },
   "validation_component_metrics": {
     "keyword": {
-      "macro_f1": 0.735029,
-      "temperature": 1.25,
-      "reliability_prior": 0.735029
+      "accuracy": 0.260288,
+      "precision_macro": 0.594677,
+      "recall_macro": 0.762607,
+      "f1_macro": 0.66675,
+      "f1_micro": 0.693924,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.725654,
+          "recall": 0.832695,
+          "f1": 0.775498,
+          "support": 1566,
+          "confusion_matrix": [
+            [
+              1902,
+              493
+            ],
+            [
+              262,
+              1304
+            ]
+          ]
+        },
+        "Livestock": {
+          "precision": 0.735513,
+          "recall": 0.925234,
+          "f1": 0.819536,
+          "support": 1070,
+          "confusion_matrix": [
+            [
+              2535,
+              356
+            ],
+            [
+              80,
+              990
+            ]
+          ]
+        },
+        "Soil & water": {
+          "precision": 0.557856,
+          "recall": 0.70679,
+          "f1": 0.623553,
+          "support": 648,
+          "confusion_matrix": [
+            [
+              2950,
+              363
+            ],
+            [
+              190,
+              458
+            ]
+          ]
+        },
+        "Weather": {
+          "precision": 0.641685,
+          "recall": 0.780382,
+          "f1": 0.704269,
+          "support": 1152,
+          "confusion_matrix": [
+            [
+              2307,
+              502
+            ],
+            [
+              253,
+              899
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.568592,
+          "recall": 0.730858,
+          "f1": 0.639594,
+          "support": 431,
+          "confusion_matrix": [
+            [
+              3291,
+              239
+            ],
+            [
+              116,
+              315
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.419958,
+          "recall": 0.541555,
+          "f1": 0.473068,
+          "support": 373,
+          "confusion_matrix": [
+            [
+              3309,
+              279
+            ],
+            [
+              171,
+              202
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.513482,
+          "recall": 0.820737,
+          "f1": 0.631731,
+          "support": 1601,
+          "confusion_matrix": [
+            [
+              1115,
+              1245
+            ],
+            [
+              287,
+              1314
+            ]
+          ]
+        }
+      }
     },
     "statistical": {
-      "macro_f1": 0.788797,
-      "temperature": 1.25,
-      "reliability_prior": 0.788797
+      "accuracy": 0.288059,
+      "precision_macro": 0.608467,
+      "recall_macro": 0.778408,
+      "f1_macro": 0.679781,
+      "f1_micro": 0.702442,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.758084,
+          "recall": 0.808429,
+          "f1": 0.782447,
+          "support": 1566,
+          "confusion_matrix": [
+            [
+              1991,
+              404
+            ],
+            [
+              300,
+              1266
+            ]
+          ]
+        },
+        "Livestock": {
+          "precision": 0.751529,
+          "recall": 0.918692,
+          "f1": 0.826745,
+          "support": 1070,
+          "confusion_matrix": [
+            [
+              2566,
+              325
+            ],
+            [
+              87,
+              983
+            ]
+          ]
+        },
+        "Soil & water": {
+          "precision": 0.554802,
+          "recall": 0.757716,
+          "f1": 0.640574,
+          "support": 648,
+          "confusion_matrix": [
+            [
+              2919,
+              394
+            ],
+            [
+              157,
+              491
+            ]
+          ]
+        },
+        "Weather": {
+          "precision": 0.654015,
+          "recall": 0.777778,
+          "f1": 0.710547,
+          "support": 1152,
+          "confusion_matrix": [
+            [
+              2335,
+              474
+            ],
+            [
+              256,
+              896
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.607692,
+          "recall": 0.733179,
+          "f1": 0.664564,
+          "support": 431,
+          "confusion_matrix": [
+            [
+              3326,
+              204
+            ],
+            [
+              115,
+              316
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.38438,
+          "recall": 0.672922,
+          "f1": 0.489279,
+          "support": 373,
+          "confusion_matrix": [
+            [
+              3186,
+              402
+            ],
+            [
+              122,
+              251
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.54877,
+          "recall": 0.780137,
+          "f1": 0.644313,
+          "support": 1601,
+          "confusion_matrix": [
+            [
+              1333,
+              1027
+            ],
+            [
+              352,
+              1249
+            ]
+          ]
+        }
+      }
     },
     "contextual": {
-      "macro_f1": 0.858428,
-      "temperature": 0.65,
-      "reliability_prior": 0.858428
+      "accuracy": 0.416814,
+      "precision_macro": 0.719982,
+      "recall_macro": 0.792119,
+      "f1_macro": 0.753481,
+      "f1_micro": 0.773568,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.850159,
+          "recall": 0.855045,
+          "f1": 0.852595,
+          "support": 1566,
+          "confusion_matrix": [
+            [
+              2159,
+              236
+            ],
+            [
+              227,
+              1339
+            ]
+          ]
+        },
+        "Livestock": {
+          "precision": 0.816413,
+          "recall": 0.901869,
+          "f1": 0.857016,
+          "support": 1070,
+          "confusion_matrix": [
+            [
+              2674,
+              217
+            ],
+            [
+              105,
+              965
+            ]
+          ]
+        },
+        "Soil & water": {
+          "precision": 0.661705,
+          "recall": 0.75463,
+          "f1": 0.705119,
+          "support": 648,
+          "confusion_matrix": [
+            [
+              3063,
+              250
+            ],
+            [
+              159,
+              489
+            ]
+          ]
+        },
+        "Weather": {
+          "precision": 0.776809,
+          "recall": 0.773438,
+          "f1": 0.77512,
+          "support": 1152,
+          "confusion_matrix": [
+            [
+              2553,
+              256
+            ],
+            [
+              261,
+              891
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.700405,
+          "recall": 0.802784,
+          "f1": 0.748108,
+          "support": 431,
+          "confusion_matrix": [
+            [
+              3382,
+              148
+            ],
+            [
+              85,
+              346
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.576389,
+          "recall": 0.66756,
+          "f1": 0.618634,
+          "support": 373,
+          "confusion_matrix": [
+            [
+              3405,
+              183
+            ],
+            [
+              124,
+              249
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.657991,
+          "recall": 0.789507,
+          "f1": 0.717774,
+          "support": 1601,
+          "confusion_matrix": [
+            [
+              1703,
+              657
+            ],
+            [
+              337,
+              1264
+            ]
+          ]
+        }
+      }
     }
   },
   "validation_metrics": {
     "keyword": {
-      "accuracy": 0.735178,
-      "precision_macro": 0.783307,
-      "recall_macro": 0.790802,
-      "f1_macro": 0.735029,
-      "precision_weighted": 0.841225,
-      "recall_weighted": 0.735178,
-      "f1_weighted": 0.736792,
-      "confusion_matrix": [
-        [
-          288,
-          198
-        ],
-        [
-          3,
-          270
-        ]
-      ],
-      "per_class": {
-        "Other topic": {
-          "precision": 0.9896907216494846,
-          "recall": 0.5925925925925926,
-          "f1-score": 0.7413127413127413,
-          "support": 486.0
+      "accuracy": 0.260288,
+      "precision_macro": 0.594677,
+      "recall_macro": 0.762607,
+      "f1_macro": 0.66675,
+      "f1_micro": 0.693924,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.725654,
+          "recall": 0.832695,
+          "f1": 0.775498,
+          "support": 1566,
+          "confusion_matrix": [
+            [
+              1902,
+              493
+            ],
+            [
+              262,
+              1304
+            ]
+          ]
         },
-        "Wheat relevant": {
-          "precision": 0.5769230769230769,
-          "recall": 0.989010989010989,
-          "f1-score": 0.728744939271255,
-          "support": 273.0
+        "Livestock": {
+          "precision": 0.735513,
+          "recall": 0.925234,
+          "f1": 0.819536,
+          "support": 1070,
+          "confusion_matrix": [
+            [
+              2535,
+              356
+            ],
+            [
+              80,
+              990
+            ]
+          ]
         },
-        "accuracy": 0.7351778656126482,
-        "macro avg": {
-          "precision": 0.7833068992862807,
-          "recall": 0.7908017908017908,
-          "f1-score": 0.7350288402919982,
-          "support": 759.0
+        "Soil & water": {
+          "precision": 0.557856,
+          "recall": 0.70679,
+          "f1": 0.623553,
+          "support": 648,
+          "confusion_matrix": [
+            [
+              2950,
+              363
+            ],
+            [
+              190,
+              458
+            ]
+          ]
         },
-        "weighted avg": {
-          "precision": 0.84122488896133,
-          "recall": 0.7351778656126482,
-          "f1-score": 0.736792306586357,
-          "support": 759.0
+        "Weather": {
+          "precision": 0.641685,
+          "recall": 0.780382,
+          "f1": 0.704269,
+          "support": 1152,
+          "confusion_matrix": [
+            [
+              2307,
+              502
+            ],
+            [
+              253,
+              899
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.568592,
+          "recall": 0.730858,
+          "f1": 0.639594,
+          "support": 431,
+          "confusion_matrix": [
+            [
+              3291,
+              239
+            ],
+            [
+              116,
+              315
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.419958,
+          "recall": 0.541555,
+          "f1": 0.473068,
+          "support": 373,
+          "confusion_matrix": [
+            [
+              3309,
+              279
+            ],
+            [
+              171,
+              202
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.513482,
+          "recall": 0.820737,
+          "f1": 0.631731,
+          "support": 1601,
+          "confusion_matrix": [
+            [
+              1115,
+              1245
+            ],
+            [
+              287,
+              1314
+            ]
+          ]
         }
       }
     },
     "statistical": {
-      "accuracy": 0.798419,
-      "precision_macro": 0.783972,
-      "recall_macro": 0.801655,
-      "f1_macro": 0.788797,
-      "precision_weighted": 0.811695,
-      "recall_weighted": 0.798419,
-      "f1_weighted": 0.801448,
-      "confusion_matrix": [
-        [
-          384,
-          102
-        ],
-        [
-          51,
-          222
-        ]
-      ],
-      "per_class": {
-        "Other topic": {
-          "precision": 0.8827586206896552,
-          "recall": 0.7901234567901234,
-          "f1-score": 0.8338762214983714,
-          "support": 486.0
+      "accuracy": 0.288059,
+      "precision_macro": 0.608467,
+      "recall_macro": 0.778408,
+      "f1_macro": 0.679781,
+      "f1_micro": 0.702442,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.758084,
+          "recall": 0.808429,
+          "f1": 0.782447,
+          "support": 1566,
+          "confusion_matrix": [
+            [
+              1991,
+              404
+            ],
+            [
+              300,
+              1266
+            ]
+          ]
         },
-        "Wheat relevant": {
-          "precision": 0.6851851851851852,
-          "recall": 0.8131868131868132,
-          "f1-score": 0.7437185929648241,
-          "support": 273.0
+        "Livestock": {
+          "precision": 0.751529,
+          "recall": 0.918692,
+          "f1": 0.826745,
+          "support": 1070,
+          "confusion_matrix": [
+            [
+              2566,
+              325
+            ],
+            [
+              87,
+              983
+            ]
+          ]
         },
-        "accuracy": 0.7984189723320159,
-        "macro avg": {
-          "precision": 0.7839719029374201,
-          "recall": 0.8016551349884683,
-          "f1-score": 0.7887974072315977,
-          "support": 759.0
+        "Soil & water": {
+          "precision": 0.554802,
+          "recall": 0.757716,
+          "f1": 0.640574,
+          "support": 648,
+          "confusion_matrix": [
+            [
+              2919,
+              394
+            ],
+            [
+              157,
+              491
+            ]
+          ]
         },
-        "weighted avg": {
-          "precision": 0.8116946577216442,
-          "recall": 0.7984189723320159,
-          "f1-score": 0.8014479835673326,
-          "support": 759.0
+        "Weather": {
+          "precision": 0.654015,
+          "recall": 0.777778,
+          "f1": 0.710547,
+          "support": 1152,
+          "confusion_matrix": [
+            [
+              2335,
+              474
+            ],
+            [
+              256,
+              896
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.607692,
+          "recall": 0.733179,
+          "f1": 0.664564,
+          "support": 431,
+          "confusion_matrix": [
+            [
+              3326,
+              204
+            ],
+            [
+              115,
+              316
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.38438,
+          "recall": 0.672922,
+          "f1": 0.489279,
+          "support": 373,
+          "confusion_matrix": [
+            [
+              3186,
+              402
+            ],
+            [
+              122,
+              251
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.54877,
+          "recall": 0.780137,
+          "f1": 0.644313,
+          "support": 1601,
+          "confusion_matrix": [
+            [
+              1333,
+              1027
+            ],
+            [
+              352,
+              1249
+            ]
+          ]
         }
       }
     },
     "contextual": {
-      "accuracy": 0.86693,
-      "precision_macro": 0.853028,
-      "recall_macro": 0.866391,
-      "f1_macro": 0.858428,
-      "precision_weighted": 0.871652,
-      "recall_weighted": 0.86693,
-      "f1_weighted": 0.868164,
-      "confusion_matrix": [
-        [
-          422,
-          64
-        ],
-        [
-          37,
-          236
-        ]
-      ],
-      "per_class": {
-        "Other topic": {
-          "precision": 0.9193899782135077,
-          "recall": 0.8683127572016461,
-          "f1-score": 0.8931216931216931,
-          "support": 486.0
+      "accuracy": 0.416814,
+      "precision_macro": 0.719982,
+      "recall_macro": 0.792119,
+      "f1_macro": 0.753481,
+      "f1_micro": 0.773568,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.850159,
+          "recall": 0.855045,
+          "f1": 0.852595,
+          "support": 1566,
+          "confusion_matrix": [
+            [
+              2159,
+              236
+            ],
+            [
+              227,
+              1339
+            ]
+          ]
         },
-        "Wheat relevant": {
-          "precision": 0.7866666666666666,
-          "recall": 0.8644688644688645,
-          "f1-score": 0.8237347294938918,
-          "support": 273.0
+        "Livestock": {
+          "precision": 0.816413,
+          "recall": 0.901869,
+          "f1": 0.857016,
+          "support": 1070,
+          "confusion_matrix": [
+            [
+              2674,
+              217
+            ],
+            [
+              105,
+              965
+            ]
+          ]
         },
-        "accuracy": 0.8669301712779973,
-        "macro avg": {
-          "precision": 0.8530283224400872,
-          "recall": 0.8663908108352554,
-          "f1-score": 0.8584282113077925,
-          "support": 759.0
+        "Soil & water": {
+          "precision": 0.661705,
+          "recall": 0.75463,
+          "f1": 0.705119,
+          "support": 648,
+          "confusion_matrix": [
+            [
+              3063,
+              250
+            ],
+            [
+              159,
+              489
+            ]
+          ]
         },
-        "weighted avg": {
-          "precision": 0.8716515539021932,
-          "recall": 0.8669301712779973,
-          "f1-score": 0.8681643267575432,
-          "support": 759.0
+        "Weather": {
+          "precision": 0.776809,
+          "recall": 0.773438,
+          "f1": 0.77512,
+          "support": 1152,
+          "confusion_matrix": [
+            [
+              2553,
+              256
+            ],
+            [
+              261,
+              891
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.700405,
+          "recall": 0.802784,
+          "f1": 0.748108,
+          "support": 431,
+          "confusion_matrix": [
+            [
+              3382,
+              148
+            ],
+            [
+              85,
+              346
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.576389,
+          "recall": 0.66756,
+          "f1": 0.618634,
+          "support": 373,
+          "confusion_matrix": [
+            [
+              3405,
+              183
+            ],
+            [
+              124,
+              249
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.657991,
+          "recall": 0.789507,
+          "f1": 0.717774,
+          "support": 1601,
+          "confusion_matrix": [
+            [
+              1703,
+              657
+            ],
+            [
+              337,
+              1264
+            ]
+          ]
         }
       }
     },
     "dynamic_fusion": {
-      "accuracy": 0.85639,
-      "precision_macro": 0.842817,
-      "recall_macro": 0.862977,
-      "f1_macro": 0.849176,
-      "precision_weighted": 0.867111,
-      "recall_weighted": 0.85639,
-      "f1_weighted": 0.858433,
-      "confusion_matrix": [
-        [
-          408,
-          78
-        ],
-        [
-          31,
-          242
-        ]
-      ],
-      "per_class": {
-        "Other topic": {
-          "precision": 0.929384965831435,
-          "recall": 0.8395061728395061,
-          "f1-score": 0.8821621621621621,
-          "support": 486.0
+      "accuracy": 0.401666,
+      "precision_macro": 0.715474,
+      "recall_macro": 0.792706,
+      "f1_macro": 0.749364,
+      "f1_micro": 0.768194,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.813389,
+          "recall": 0.876756,
+          "f1": 0.843884,
+          "support": 1566,
+          "confusion_matrix": [
+            [
+              2080,
+              315
+            ],
+            [
+              193,
+              1373
+            ]
+          ]
         },
-        "Wheat relevant": {
-          "precision": 0.75625,
-          "recall": 0.8864468864468864,
-          "f1-score": 0.8161888701517707,
-          "support": 273.0
+        "Livestock": {
+          "precision": 0.83101,
+          "recall": 0.891589,
+          "f1": 0.860234,
+          "support": 1070,
+          "confusion_matrix": [
+            [
+              2697,
+              194
+            ],
+            [
+              116,
+              954
+            ]
+          ]
         },
-        "accuracy": 0.8563899868247694,
-        "macro avg": {
-          "precision": 0.8428174829157176,
-          "recall": 0.8629765296431963,
-          "f1-score": 0.8491755161569664,
-          "support": 759.0
+        "Soil & water": {
+          "precision": 0.658038,
+          "recall": 0.74537,
+          "f1": 0.698987,
+          "support": 648,
+          "confusion_matrix": [
+            [
+              3062,
+              251
+            ],
+            [
+              165,
+              483
+            ]
+          ]
         },
-        "weighted avg": {
-          "precision": 0.8671111243663735,
-          "recall": 0.8563899868247694,
-          "f1-score": 0.8584326381584244,
-          "support": 759.0
+        "Weather": {
+          "precision": 0.7262,
+          "recall": 0.801215,
+          "f1": 0.761865,
+          "support": 1152,
+          "confusion_matrix": [
+            [
+              2461,
+              348
+            ],
+            [
+              229,
+              923
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.788918,
+          "recall": 0.693735,
+          "f1": 0.738272,
+          "support": 431,
+          "confusion_matrix": [
+            [
+              3450,
+              80
+            ],
+            [
+              132,
+              299
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.568928,
+          "recall": 0.697051,
+          "f1": 0.626506,
+          "support": 373,
+          "confusion_matrix": [
+            [
+              3391,
+              197
+            ],
+            [
+              113,
+              260
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.621833,
+          "recall": 0.843223,
+          "f1": 0.715801,
+          "support": 1601,
+          "confusion_matrix": [
+            [
+              1539,
+              821
+            ],
+            [
+              251,
+              1350
+            ]
+          ]
         }
       }
     }
   },
+  "thresholds": {
+    "Crops": 0.4,
+    "Livestock": 0.5,
+    "Soil & water": 0.5,
+    "Weather": 0.45,
+    "Pests & disease": 0.65,
+    "Farm inputs": 0.525,
+    "Markets & policy": 0.375
+  },
   "fusion_parameters": {
-    "confidence_strength": 0.25,
-    "reliability_power": 8.0
+    "confidence_strength": 1.0,
+    "reliability_power": 4.0
   },
   "test_metrics": {
     "contextual_logistic": {
-      "accuracy": 0.833333,
-      "precision_macro": 0.82277,
-      "recall_macro": 0.829875,
-      "f1_macro": 0.825746,
-      "precision_weighted": 0.836201,
-      "recall_weighted": 0.833333,
-      "f1_weighted": 0.83424,
-      "confusion_matrix": [
-        [
-          397,
-          73
-        ],
-        [
-          54,
-          238
-        ]
-      ],
-      "per_class": {
-        "Other topic": {
-          "precision": 0.8802660753880266,
-          "recall": 0.8446808510638298,
-          "f1-score": 0.8621064060803475,
-          "support": 470.0
+      "accuracy": 0.412522,
+      "precision_macro": 0.702192,
+      "recall_macro": 0.795501,
+      "f1_macro": 0.744927,
+      "f1_micro": 0.762326,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.832582,
+          "recall": 0.870707,
+          "f1": 0.851218,
+          "support": 1485,
+          "confusion_matrix": [
+            [
+              2216,
+              260
+            ],
+            [
+              192,
+              1293
+            ]
+          ]
         },
-        "Wheat relevant": {
-          "precision": 0.7652733118971061,
-          "recall": 0.815068493150685,
-          "f1-score": 0.7893864013266998,
-          "support": 292.0
+        "Livestock": {
+          "precision": 0.798978,
+          "recall": 0.890788,
+          "f1": 0.842389,
+          "support": 1053,
+          "confusion_matrix": [
+            [
+              2672,
+              236
+            ],
+            [
+              115,
+              938
+            ]
+          ]
         },
-        "accuracy": 0.8333333333333334,
-        "macro avg": {
-          "precision": 0.8227696936425664,
-          "recall": 0.8298746721072574,
-          "f1-score": 0.8257464037035236,
-          "support": 762.0
+        "Soil & water": {
+          "precision": 0.653899,
+          "recall": 0.757528,
+          "f1": 0.701909,
+          "support": 631,
+          "confusion_matrix": [
+            [
+              3077,
+              253
+            ],
+            [
+              153,
+              478
+            ]
+          ]
         },
-        "weighted avg": {
-          "precision": 0.8362006069636844,
-          "recall": 0.8333333333333334,
-          "f1-score": 0.8342399475658262,
-          "support": 762.0
+        "Weather": {
+          "precision": 0.754039,
+          "recall": 0.760181,
+          "f1": 0.757098,
+          "support": 1105,
+          "confusion_matrix": [
+            [
+              2582,
+              274
+            ],
+            [
+              265,
+              840
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.677165,
+          "recall": 0.807512,
+          "f1": 0.736617,
+          "support": 426,
+          "confusion_matrix": [
+            [
+              3371,
+              164
+            ],
+            [
+              82,
+              344
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.559006,
+          "recall": 0.697674,
+          "f1": 0.62069,
+          "support": 387,
+          "confusion_matrix": [
+            [
+              3361,
+              213
+            ],
+            [
+              117,
+              270
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.639676,
+          "recall": 0.784119,
+          "f1": 0.704571,
+          "support": 1612,
+          "confusion_matrix": [
+            [
+              1637,
+              712
+            ],
+            [
+              348,
+              1264
+            ]
+          ]
         }
       }
     },
     "contextual_complement_nb": {
-      "accuracy": 0.661417,
-      "precision_macro": 0.6713,
-      "recall_macro": 0.680137,
-      "f1_macro": 0.659305,
-      "precision_weighted": 0.701629,
-      "recall_weighted": 0.661417,
-      "f1_weighted": 0.665572,
-      "confusion_matrix": [
-        [
-          282,
-          188
-        ],
-        [
-          70,
-          222
-        ]
-      ],
-      "per_class": {
-        "Other topic": {
-          "precision": 0.8011363636363636,
-          "recall": 0.6,
-          "f1-score": 0.6861313868613139,
-          "support": 470.0
+      "accuracy": 0.278465,
+      "precision_macro": 0.596681,
+      "recall_macro": 0.733781,
+      "f1_macro": 0.653647,
+      "f1_micro": 0.684175,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.76381,
+          "recall": 0.810101,
+          "f1": 0.786275,
+          "support": 1485,
+          "confusion_matrix": [
+            [
+              2104,
+              372
+            ],
+            [
+              282,
+              1203
+            ]
+          ]
         },
-        "Wheat relevant": {
-          "precision": 0.5414634146341464,
-          "recall": 0.7602739726027398,
-          "f1-score": 0.6324786324786325,
-          "support": 292.0
+        "Livestock": {
+          "precision": 0.76951,
+          "recall": 0.805318,
+          "f1": 0.787007,
+          "support": 1053,
+          "confusion_matrix": [
+            [
+              2654,
+              254
+            ],
+            [
+              205,
+              848
+            ]
+          ]
         },
-        "accuracy": 0.6614173228346457,
-        "macro avg": {
-          "precision": 0.6712998891352551,
-          "recall": 0.6801369863013699,
-          "f1-score": 0.6593050096699732,
-          "support": 762.0
+        "Soil & water": {
+          "precision": 0.589474,
+          "recall": 0.709984,
+          "f1": 0.644141,
+          "support": 631,
+          "confusion_matrix": [
+            [
+              3018,
+              312
+            ],
+            [
+              183,
+              448
+            ]
+          ]
         },
-        "weighted avg": {
-          "precision": 0.7016291443336766,
-          "recall": 0.6614173228346457,
-          "f1-score": 0.6655715387251683,
-          "support": 762.0
+        "Weather": {
+          "precision": 0.637025,
+          "recall": 0.713122,
+          "f1": 0.672929,
+          "support": 1105,
+          "confusion_matrix": [
+            [
+              2407,
+              449
+            ],
+            [
+              317,
+              788
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.484568,
+          "recall": 0.737089,
+          "f1": 0.58473,
+          "support": 426,
+          "confusion_matrix": [
+            [
+              3201,
+              334
+            ],
+            [
+              112,
+              314
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.344624,
+          "recall": 0.604651,
+          "f1": 0.439024,
+          "support": 387,
+          "confusion_matrix": [
+            [
+              3129,
+              445
+            ],
+            [
+              153,
+              234
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.587753,
+          "recall": 0.756203,
+          "f1": 0.661422,
+          "support": 1612,
+          "confusion_matrix": [
+            [
+              1494,
+              855
+            ],
+            [
+              393,
+              1219
+            ]
+          ]
         }
       }
     },
     "contextual_linear_svm": {
-      "accuracy": 0.833333,
-      "precision_macro": 0.822826,
-      "recall_macro": 0.828578,
-      "f1_macro": 0.825341,
-      "precision_weighted": 0.835463,
-      "recall_weighted": 0.833333,
-      "f1_weighted": 0.834069,
-      "confusion_matrix": [
-        [
-          399,
-          71
-        ],
-        [
-          56,
-          236
-        ]
-      ],
-      "per_class": {
-        "Other topic": {
-          "precision": 0.8769230769230769,
-          "recall": 0.8489361702127659,
-          "f1-score": 0.8627027027027027,
-          "support": 470.0
+      "accuracy": 0.432719,
+      "precision_macro": 0.74596,
+      "recall_macro": 0.737557,
+      "f1_macro": 0.741661,
+      "f1_micro": 0.759039,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.85218,
+          "recall": 0.842424,
+          "f1": 0.847274,
+          "support": 1485,
+          "confusion_matrix": [
+            [
+              2259,
+              217
+            ],
+            [
+              234,
+              1251
+            ]
+          ]
         },
-        "Wheat relevant": {
-          "precision": 0.7687296416938111,
-          "recall": 0.8082191780821918,
-          "f1-score": 0.7879799666110183,
-          "support": 292.0
+        "Livestock": {
+          "precision": 0.856046,
+          "recall": 0.847104,
+          "f1": 0.851551,
+          "support": 1053,
+          "confusion_matrix": [
+            [
+              2758,
+              150
+            ],
+            [
+              161,
+              892
+            ]
+          ]
         },
-        "accuracy": 0.8333333333333334,
-        "macro avg": {
-          "precision": 0.8228263593084439,
-          "recall": 0.8285776741474788,
-          "f1-score": 0.8253413346568605,
-          "support": 762.0
+        "Soil & water": {
+          "precision": 0.691558,
+          "recall": 0.675119,
+          "f1": 0.68324,
+          "support": 631,
+          "confusion_matrix": [
+            [
+              3140,
+              190
+            ],
+            [
+              205,
+              426
+            ]
+          ]
         },
-        "weighted avg": {
-          "precision": 0.8354631253654056,
-          "recall": 0.8333333333333334,
-          "f1-score": 0.8340687933342357,
-          "support": 762.0
+        "Weather": {
+          "precision": 0.759412,
+          "recall": 0.748416,
+          "f1": 0.753874,
+          "support": 1105,
+          "confusion_matrix": [
+            [
+              2594,
+              262
+            ],
+            [
+              278,
+              827
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.735981,
+          "recall": 0.739437,
+          "f1": 0.737705,
+          "support": 426,
+          "confusion_matrix": [
+            [
+              3422,
+              113
+            ],
+            [
+              111,
+              315
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.646739,
+          "recall": 0.614987,
+          "f1": 0.630464,
+          "support": 387,
+          "confusion_matrix": [
+            [
+              3444,
+              130
+            ],
+            [
+              149,
+              238
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.679806,
+          "recall": 0.695409,
+          "f1": 0.687519,
+          "support": 1612,
+          "confusion_matrix": [
+            [
+              1821,
+              528
+            ],
+            [
+              491,
+              1121
+            ]
+          ]
         }
       }
     },
     "keyword_logistic": {
-      "accuracy": 0.700787,
-      "precision_macro": 0.778839,
-      "recall_macro": 0.756798,
-      "f1_macro": 0.699595,
-      "precision_weighted": 0.829544,
-      "recall_weighted": 0.700787,
-      "f1_weighted": 0.695175,
-      "confusion_matrix": [
-        [
-          243,
-          227
-        ],
-        [
-          1,
-          291
-        ]
-      ],
-      "per_class": {
-        "Other topic": {
-          "precision": 0.9959016393442623,
-          "recall": 0.5170212765957447,
-          "f1-score": 0.680672268907563,
-          "support": 470.0
+      "accuracy": 0.244383,
+      "precision_macro": 0.571563,
+      "recall_macro": 0.744081,
+      "f1_macro": 0.64552,
+      "f1_micro": 0.675705,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.714044,
+          "recall": 0.852525,
+          "f1": 0.777164,
+          "support": 1485,
+          "confusion_matrix": [
+            [
+              1969,
+              507
+            ],
+            [
+              219,
+              1266
+            ]
+          ]
         },
-        "Wheat relevant": {
-          "precision": 0.5617760617760618,
-          "recall": 0.9965753424657534,
-          "f1-score": 0.7185185185185186,
-          "support": 292.0
+        "Livestock": {
+          "precision": 0.725299,
+          "recall": 0.920228,
+          "f1": 0.811218,
+          "support": 1053,
+          "confusion_matrix": [
+            [
+              2541,
+              367
+            ],
+            [
+              84,
+              969
+            ]
+          ]
         },
-        "accuracy": 0.7007874015748031,
-        "macro avg": {
-          "precision": 0.778838850560162,
-          "recall": 0.7567983095307491,
-          "f1-score": 0.6995953937130408,
-          "support": 762.0
+        "Soil & water": {
+          "precision": 0.545235,
+          "recall": 0.716323,
+          "f1": 0.619178,
+          "support": 631,
+          "confusion_matrix": [
+            [
+              2953,
+              377
+            ],
+            [
+              179,
+              452
+            ]
+          ]
         },
-        "weighted avg": {
-          "precision": 0.8295438064703587,
-          "recall": 0.7007874015748031,
-          "f1-score": 0.695175031225672,
-          "support": 762.0
+        "Weather": {
+          "precision": 0.610587,
+          "recall": 0.761991,
+          "f1": 0.677939,
+          "support": 1105,
+          "confusion_matrix": [
+            [
+              2319,
+              537
+            ],
+            [
+              263,
+              842
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.532646,
+          "recall": 0.7277,
+          "f1": 0.615079,
+          "support": 426,
+          "confusion_matrix": [
+            [
+              3263,
+              272
+            ],
+            [
+              116,
+              310
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.374737,
+          "recall": 0.459948,
+          "f1": 0.412993,
+          "support": 387,
+          "confusion_matrix": [
+            [
+              3277,
+              297
+            ],
+            [
+              209,
+              178
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.498394,
+          "recall": 0.769851,
+          "f1": 0.605071,
+          "support": 1612,
+          "confusion_matrix": [
+            [
+              1100,
+              1249
+            ],
+            [
+              371,
+              1241
+            ]
+          ]
         }
       }
     },
     "statistical_random_forest": {
-      "accuracy": 0.751969,
-      "precision_macro": 0.748012,
-      "recall_macro": 0.761972,
-      "f1_macro": 0.747352,
-      "precision_weighted": 0.773166,
-      "recall_weighted": 0.751969,
-      "f1_weighted": 0.75533,
-      "confusion_matrix": [
-        [
-          338,
-          132
-        ],
-        [
-          57,
-          235
-        ]
-      ],
-      "per_class": {
-        "Other topic": {
-          "precision": 0.8556962025316456,
-          "recall": 0.7191489361702128,
-          "f1-score": 0.7815028901734105,
-          "support": 470.0
+      "accuracy": 0.284019,
+      "precision_macro": 0.588931,
+      "recall_macro": 0.76836,
+      "f1_macro": 0.664418,
+      "f1_micro": 0.687676,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.743558,
+          "recall": 0.816162,
+          "f1": 0.77817,
+          "support": 1485,
+          "confusion_matrix": [
+            [
+              2058,
+              418
+            ],
+            [
+              273,
+              1212
+            ]
+          ]
         },
-        "Wheat relevant": {
-          "precision": 0.6403269754768393,
-          "recall": 0.8047945205479452,
-          "f1-score": 0.7132018209408194,
-          "support": 292.0
+        "Livestock": {
+          "precision": 0.73826,
+          "recall": 0.910731,
+          "f1": 0.815476,
+          "support": 1053,
+          "confusion_matrix": [
+            [
+              2568,
+              340
+            ],
+            [
+              94,
+              959
+            ]
+          ]
         },
-        "accuracy": 0.7519685039370079,
-        "macro avg": {
-          "precision": 0.7480115890042425,
-          "recall": 0.761971728359079,
-          "f1-score": 0.7473523555571149,
-          "support": 762.0
+        "Soil & water": {
+          "precision": 0.536585,
+          "recall": 0.767036,
+          "f1": 0.631442,
+          "support": 631,
+          "confusion_matrix": [
+            [
+              2912,
+              418
+            ],
+            [
+              147,
+              484
+            ]
+          ]
         },
-        "weighted avg": {
-          "precision": 0.7731662625053944,
-          "recall": 0.7519685039370079,
-          "f1-score": 0.7553297770291629,
-          "support": 762.0
+        "Weather": {
+          "precision": 0.628423,
+          "recall": 0.768326,
+          "f1": 0.691368,
+          "support": 1105,
+          "confusion_matrix": [
+            [
+              2354,
+              502
+            ],
+            [
+              256,
+              849
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.552028,
+          "recall": 0.734742,
+          "f1": 0.630413,
+          "support": 426,
+          "confusion_matrix": [
+            [
+              3281,
+              254
+            ],
+            [
+              113,
+              313
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.379205,
+          "recall": 0.640827,
+          "f1": 0.476465,
+          "support": 387,
+          "confusion_matrix": [
+            [
+              3168,
+              406
+            ],
+            [
+              139,
+              248
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.54446,
+          "recall": 0.740695,
+          "f1": 0.627595,
+          "support": 1612,
+          "confusion_matrix": [
+            [
+              1350,
+              999
+            ],
+            [
+              418,
+              1194
+            ]
+          ]
         }
       }
     },
     "dynamic_fusion": {
-      "accuracy": 0.834646,
-      "precision_macro": 0.82539,
-      "recall_macro": 0.839369,
-      "f1_macro": 0.829369,
-      "precision_weighted": 0.843696,
-      "recall_weighted": 0.834646,
-      "f1_weighted": 0.836378,
-      "confusion_matrix": [
-        [
-          385,
-          85
-        ],
-        [
-          41,
-          251
-        ]
-      ],
-      "per_class": {
-        "Other topic": {
-          "precision": 0.903755868544601,
-          "recall": 0.8191489361702128,
-          "f1-score": 0.859375,
-          "support": 470.0
+      "accuracy": 0.395102,
+      "precision_macro": 0.69459,
+      "recall_macro": 0.798194,
+      "f1_macro": 0.741218,
+      "f1_micro": 0.758115,
+      "per_topic": {
+        "Crops": {
+          "precision": 0.793083,
+          "recall": 0.895623,
+          "f1": 0.84124,
+          "support": 1485,
+          "confusion_matrix": [
+            [
+              2129,
+              347
+            ],
+            [
+              155,
+              1330
+            ]
+          ]
         },
-        "Wheat relevant": {
-          "precision": 0.7470238095238095,
-          "recall": 0.8595890410958904,
-          "f1-score": 0.7993630573248408,
-          "support": 292.0
+        "Livestock": {
+          "precision": 0.819383,
+          "recall": 0.883191,
+          "f1": 0.850091,
+          "support": 1053,
+          "confusion_matrix": [
+            [
+              2703,
+              205
+            ],
+            [
+              123,
+              930
+            ]
+          ]
         },
-        "accuracy": 0.8346456692913385,
-        "macro avg": {
-          "precision": 0.8253898390342053,
-          "recall": 0.8393689886330515,
-          "f1-score": 0.8293690286624205,
-          "support": 762.0
+        "Soil & water": {
+          "precision": 0.664812,
+          "recall": 0.757528,
+          "f1": 0.708148,
+          "support": 631,
+          "confusion_matrix": [
+            [
+              3089,
+              241
+            ],
+            [
+              153,
+              478
+            ]
+          ]
         },
-        "weighted avg": {
-          "precision": 0.8436958144316469,
-          "recall": 0.8346456692913385,
-          "f1-score": 0.8363782975575506,
-          "support": 762.0
+        "Weather": {
+          "precision": 0.700479,
+          "recall": 0.793665,
+          "f1": 0.744166,
+          "support": 1105,
+          "confusion_matrix": [
+            [
+              2481,
+              375
+            ],
+            [
+              228,
+              877
+            ]
+          ]
+        },
+        "Pests & disease": {
+          "precision": 0.71897,
+          "recall": 0.720657,
+          "f1": 0.719812,
+          "support": 426,
+          "confusion_matrix": [
+            [
+              3415,
+              120
+            ],
+            [
+              119,
+              307
+            ]
+          ]
+        },
+        "Farm inputs": {
+          "precision": 0.557143,
+          "recall": 0.705426,
+          "f1": 0.622577,
+          "support": 387,
+          "confusion_matrix": [
+            [
+              3357,
+              217
+            ],
+            [
+              114,
+              273
+            ]
+          ]
+        },
+        "Markets & policy": {
+          "precision": 0.608261,
+          "recall": 0.831266,
+          "f1": 0.70249,
+          "support": 1612,
+          "confusion_matrix": [
+            [
+              1486,
+              863
+            ],
+            [
+              272,
+              1340
+            ]
+          ]
         }
       }
     }
   },
   "fusion_weight_summary": {
     "keyword": {
-      "mean": 0.154522,
-      "min": 0.133632,
-      "max": 0.18916
+      "mean": 0.19957,
+      "min": 0.056889,
+      "max": 0.408032
     },
     "statistical": {
-      "mean": 0.275138,
-      "min": 0.236087,
-      "max": 0.332679
+      "mean": 0.296895,
+      "min": 0.063376,
+      "max": 0.53745
     },
     "contextual": {
-      "mean": 0.570341,
-      "min": 0.490922,
-      "max": 0.62251
+      "mean": 0.503535,
+      "min": 0.233752,
+      "max": 0.822877
     }
   },
   "algorithm_details": {
-    "contextual_logistic": "word and character TF-IDF features with Logistic Regression",
-    "contextual_complement_nb": "word TF-IDF features with Complement Naive Bayes",
-    "contextual_linear_svm": "word and character TF-IDF features with Linear SVM",
-    "keyword_logistic": "reviewed multilingual agricultural keyword counts and presence indicators with Logistic Regression",
-    "statistical_random_forest": "document length, lexical diversity, punctuation, digit, and keyword density features with Random Forest",
-    "dynamic_fusion": "per-record entropy confidence weights over keyword, statistical, and contextual streams"
+    "contextual_logistic": "Seven independent Logistic Regression classifiers over word and character TF-IDF features",
+    "contextual_complement_nb": "Seven Complement Naive Bayes classifiers over word TF-IDF features",
+    "contextual_linear_svm": "Seven Linear SVM classifiers over word and character TF-IDF features",
+    "keyword_logistic": "Seven Logistic Regression classifiers over reviewed topic keyword counts and presence indicators",
+    "statistical_random_forest": "Seven Random Forest classifiers over document shape, lexical diversity, and topic-term density",
+    "dynamic_fusion": "Sample-dependent reliability and binary-entropy weights over keyword, statistical, and contextual streams; each topic is scored independently"
   }
 }

@@ -16,7 +16,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, inspect, or_, select
 from sqlalchemy.orm import Session
 
 from backend.app.config import MAX_TEXT_CHARS, MAX_UPLOAD_MB, MODEL_PATH, REPORT_PATH, ROOT, UPLOAD_DIR
@@ -45,11 +45,16 @@ def serialize_datetime(value: datetime) -> str:
 
 
 def classification_payload(record: ClassificationRecord, document_name: str | None = None) -> dict[str, Any]:
+    topics = list(record.predicted_topics or [])
+    legacy_wheat_record = not topics and bool(set(record.probabilities or {}) & {"Wheat relevant", "Other topic"})
+    label = ", ".join(topics) if topics else ("Legacy wheat model result" if legacy_wheat_record else "Needs review")
     return {
         "id": record.id,
         "created_at": serialize_datetime(record.created_at),
         "label_id": record.predicted_label,
-        "label": "Wheat relevant" if record.predicted_label == 1 else "Other topic",
+        "label": label,
+        "topics": topics,
+        "legacy_model_record": legacy_wheat_record,
         "confidence": record.confidence,
         "probabilities": record.probabilities,
         "fusion_weights": record.fusion_weights,
@@ -136,6 +141,16 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         Base.metadata.create_all(engine)
+        # Upgrade history databases created by the previous single-label model.
+        # SQLAlchemy create_all creates new tables but does not add columns to an
+        # existing SQLite table.
+        if engine.dialect.name == "sqlite":
+            columns = {column["name"] for column in inspect(engine).get_columns("classification_history")}
+            if "predicted_topics" not in columns:
+                with engine.begin() as connection:
+                    connection.exec_driver_sql(
+                        "ALTER TABLE classification_history ADD COLUMN predicted_topics JSON NOT NULL DEFAULT '[]'"
+                    )
         selected_model = None
         if selected_model_path.exists():
             try:
@@ -152,8 +167,8 @@ def create_app(
 
     app = FastAPI(
         title="AgriLens | Agricultural Text Intelligence",
-        description="Wheat relevance classification with sample-dependent feature fusion, document search, and auditable evaluation metrics.",
-        version="1.0.0",
+        description="Multi-label agricultural topic classification with sample-dependent feature fusion, document search, and weak-label evaluation metrics.",
+        version="2.0.0",
         docs_url="/api/docs",
         redoc_url=None,
         openapi_url="/api/openapi.json",
@@ -180,6 +195,7 @@ def create_app(
         record = ClassificationRecord(
             id=str(uuid.uuid4()), document_id=document_id, text=source_text,
             predicted_label=analysis["label_id"], confidence=analysis["confidence"],
+            predicted_topics=analysis["topics"],
             probabilities=analysis["probabilities"], fusion_weights=analysis["fusion_weights"],
             created_at=datetime.now(timezone.utc),
         )
@@ -310,14 +326,19 @@ def create_app(
     def overview() -> dict[str, Any]:
         with app.state.session_factory() as session:
             total = session.scalar(select(func.count()).select_from(ClassificationRecord)) or 0
-            wheat = session.scalar(select(func.count()).select_from(ClassificationRecord).where(ClassificationRecord.predicted_label == 1)) or 0
             document_count = session.scalar(select(func.count()).select_from(DocumentRecord)) or 0
             average = session.scalar(select(func.avg(ClassificationRecord.confidence)))
             recent = session.scalars(select(ClassificationRecord).order_by(ClassificationRecord.created_at.desc()).limit(6)).all()
+            topic_rows = session.scalars(select(ClassificationRecord.predicted_topics)).all()
+        category_names = list(getattr(app.state, "model", {}).get("labels", {}).values()) if getattr(app.state, "model", None) else []
+        topic_counts = {name: 0 for name in category_names}
+        for predicted_topics in topic_rows:
+            for topic in set(predicted_topics or []):
+                if topic in topic_counts:
+                    topic_counts[topic] += 1
         return {
             "total_classifications": total,
-            "wheat_relevant_count": wheat,
-            "other_topic_count": total - wheat,
+            "topic_counts": topic_counts,
             "document_count": document_count,
             "average_confidence": round(float(average or 0.0), 4),
             "recent": [classification_payload(record) for record in recent],

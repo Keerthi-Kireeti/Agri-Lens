@@ -1,5 +1,6 @@
 const byId = (id) => document.getElementById(id);
 const pageNames = { overview: 'Overview', analyze: 'Analyze text', documents: 'Knowledge library', history: 'History', evaluation: 'Model evaluation' };
+const topicColors = ['#287653', '#8ca681', '#537e8b', '#ba8750', '#7771aa', '#4d987d', '#aa715d'];
 let evaluationReport = null;
 let toastTimer = null;
 
@@ -75,16 +76,33 @@ async function loadOverview() {
   try {
     const [overview, model] = await Promise.all([api('/api/overview'), api('/api/model')]);
     byId('statTotal').textContent = overview.total_classifications.toLocaleString();
-    byId('statWheat').textContent = overview.wheat_relevant_count.toLocaleString();
+    const topicCounts = overview.topic_counts || {};
+    const topicNames = Object.keys(topicCounts);
+    const totalTopics = Object.values(topicCounts).reduce((sum, value) => sum + Number(value || 0), 0);
+    byId('statTopics').textContent = totalTopics.toLocaleString();
     byId('statDocuments').textContent = overview.document_count.toLocaleString();
     const fusion = model.test_metrics && model.test_metrics.dynamic_fusion;
     byId('statF1').textContent = fusion ? pct(fusion.f1_macro) : '—';
     byId('statF1Caption').textContent = fusion ? `${(model.split_counts?.test || 0).toLocaleString()} held-out test records` : 'Evaluation report unavailable';
     byId('donutTotal').textContent = overview.total_classifications.toLocaleString();
-    byId('legendWheat').textContent = overview.wheat_relevant_count.toLocaleString();
-    byId('legendOther').textContent = overview.other_topic_count.toLocaleString();
-    const ratio = overview.total_classifications ? overview.wheat_relevant_count / overview.total_classifications : 0;
-    byId('categoryDonut').style.background = `conic-gradient(#236b4d 0deg ${ratio * 360}deg,#e9eee9 ${ratio * 360}deg 360deg)`;
+    const legend = byId('topicLegend');
+    legend.replaceChildren();
+    let angle = 0;
+    const gradient = [];
+    topicNames.forEach((name, index) => {
+      const count = Number(topicCounts[name] || 0);
+      const row = node('div', 'topic-legend-row');
+      const mark = node('i', 'legend-mark');
+      mark.style.backgroundColor = topicColors[index % topicColors.length];
+      row.append(mark, node('span', '', name), node('strong', '', count.toLocaleString()));
+      legend.append(row);
+      if (totalTopics > 0 && count > 0) {
+        const next = angle + count / totalTopics * 360;
+        gradient.push(`${topicColors[index % topicColors.length]} ${angle}deg ${next}deg`);
+        angle = next;
+      }
+    });
+    byId('categoryDonut').style.background = gradient.length ? `conic-gradient(${gradient.join(',')})` : '#e9eee9';
     renderRecent(overview.recent || []);
   } catch (error) {
     showToast(error.message, true);
@@ -100,8 +118,7 @@ function renderRecent(items) {
   }
   items.forEach((item) => {
     const row = node('div', 'recent-row');
-    const isWheat = item.label_id === 1;
-    row.append(node('span', `recent-mark ${isWheat ? 'is-wheat' : 'is-other'}`, isWheat ? '◈' : '✳'));
+    row.append(node('span', 'recent-mark is-other', '✳'));
     const copy = node('div', 'recent-copy');
     copy.append(node('strong', '', item.document_name || item.text_preview || item.label));
     copy.append(node('small', '', `${item.document_name ? 'Uploaded document' : 'Text analysis'} · ${dateLabel(item.created_at, true)}`));
@@ -120,18 +137,22 @@ function renderResult(data, sourceText, savedDocument = null) {
   const result = node('article', 'card result-card');
   const top = node('div', 'result-top');
   const labelWrap = node('div', 'result-label-wrap');
-  const isWheat = data.label_id === 1;
-  labelWrap.append(node('span', `result-symbol ${isWheat ? 'wheat-result' : 'other-result'}`, isWheat ? '◈' : '✳'));
+  labelWrap.append(node('span', 'result-symbol other-result', '✳'));
   const title = node('div');
   title.append(node('h2', 'result-title', data.label));
-  title.append(node('p', 'result-subtitle', savedDocument ? `Saved to knowledge library · ${savedDocument.name}` : 'Prediction saved to analysis history'));
+  const topicCount = (data.topics || []).length;
+  title.append(node('p', 'result-subtitle', topicCount ? `${topicCount} topic${topicCount === 1 ? '' : 's'} selected${savedDocument ? ` · ${savedDocument.name}` : ' · Saved to history'}` : 'No topic cleared its threshold; review the scores below.'));
   labelWrap.append(title);
   const confidence = node('div', 'confidence-box');
   confidence.append(node('strong', '', pct(data.confidence)));
-  confidence.append(node('span', '', 'prediction confidence'));
+  confidence.append(node('span', '', topicCount ? 'highest topic score' : 'top topic score'));
   top.append(labelWrap, confidence);
   result.append(top);
   result.append(node('p', 'result-text', sourceText.length > 520 ? `${sourceText.slice(0, 520)}…` : sourceText));
+
+  const topicTags = node('div', 'feature-tags result-topic-tags');
+  (data.topics || []).forEach((topic) => topicTags.append(node('span', 'feature-tag', topic)));
+  if (topicTags.childElementCount) result.append(topicTags);
 
   const grid = node('div', 'result-grid');
   const keywords = node('section', 'result-subcard');
@@ -179,15 +200,17 @@ function renderResult(data, sourceText, savedDocument = null) {
   weights.append(weightStack);
 
   const probabilities = node('section', 'result-subcard');
-  probabilities.append(node('h4', '', 'Category probabilities'));
-  probabilities.append(node('p', '', 'Fused probability distribution'));
+  probabilities.append(node('h4', '', 'Independent topic scores'));
+  probabilities.append(node('p', '', 'Scores do not sum to 100%; each is compared with its own decision threshold.'));
   const probabilityStack = node('div', 'probability-list');
-  Object.entries(data.probabilities || {}).forEach(([label, value]) => {
+  Object.entries(data.probabilities || {}).sort((a, b) => b[1] - a[1]).forEach(([label, value]) => {
     const row = node('div', 'probability-row');
-    row.append(node('span', '', label));
+    const threshold = Number(data.thresholds?.[label] ?? 0.5);
+    row.append(node('span', '', `${label} · ${pct(threshold, 0)} cut`));
     const track = node('div', 'bar-track');
     const fill = node('div', 'bar-fill');
     fill.style.width = `${Math.max(0, Math.min(1, Number(value))) * 100}%`;
+    if (Number(value) >= threshold) fill.style.background = '#287653';
     track.append(fill);
     row.append(track, node('strong', '', pct(value)));
     probabilityStack.append(row);
@@ -352,9 +375,8 @@ function renderHistory(items) {
     return;
   }
   items.forEach((item) => {
-    const isWheat = item.label_id === 1;
     const card = node('article', 'card history-card');
-    card.append(node('span', `history-icon ${isWheat ? 'is-wheat' : 'is-other'}`, isWheat ? '◈' : '✳'));
+    card.append(node('span', 'history-icon is-other', '✳'));
     const main = node('div', 'history-main');
     main.append(node('h3', '', item.document_name || item.text_preview || item.label));
     const meta = node('div', 'history-meta');
@@ -392,7 +414,7 @@ async function loadEvaluation() {
     renderMatrix('dynamic_fusion');
     const dataset = report.dataset || {};
     const counts = report.split_counts || {};
-    byId('datasetFootnote').textContent = `${dataset.name || 'Dataset'} · ${dataset.license || 'License unspecified'} · Train ${counts.train || 0}, validation ${counts.validation || 0}, test ${counts.test || 0}. Task: ${dataset.target || 'Wheat relevance classification'}. Labels are automated; results are not language-specific.`;
+    byId('datasetFootnote').textContent = `${dataset.name || 'Dataset'} · ${dataset.license || 'License unspecified'} · Train ${counts.train || 0}, validation ${counts.validation || 0}, test ${counts.test || 0}. Task: ${dataset.target || 'Agricultural topic classification'}. ${dataset.annotation_note || 'Labels are weak source metadata signals.'}`;
   } catch (error) {
     byId('datasetFootnote').textContent = error.message;
   }
@@ -405,7 +427,7 @@ function renderComparison(metrics) {
     const row = node('div', 'metric-chart-row');
     row.append(node('span', 'metric-chart-name', name.replaceAll('_', ' ')));
     const bars = node('div', 'metric-chart-bars');
-    [['accuracy', values.accuracy, ''], ['macro F1', values.f1_macro, 'f1']].forEach(([label, value, kind]) => {
+    [['exact match', values.accuracy, ''], ['macro F1', values.f1_macro, 'f1']].forEach(([label, value, kind]) => {
       const line = node('div', 'metric-chart-line');
       const fill = node('i', kind);
       fill.style.width = `${Math.max(0, Math.min(1, Number(value))) * 100}%`;
@@ -446,20 +468,33 @@ function renderMatrixSelect(metrics) {
     select.append(option);
   });
   select.value = metrics[previous] ? previous : 'dynamic_fusion';
+  renderTopicSelect();
 }
 
-function renderMatrix(modelName) {
+function renderTopicSelect() {
+  const select = byId('matrixTopicSelect');
+  const previous = select.value;
+  select.replaceChildren();
+  Object.values(evaluationReport?.labels || {}).forEach((label) => {
+    const option = node('option', '', label);
+    option.value = label;
+    select.append(option);
+  });
+  select.value = Array.from(select.options).some((option) => option.value === previous) ? previous : select.options[0]?.value;
+}
+
+function renderMatrix(modelName, topicName = byId('matrixTopicSelect').value) {
   const target = byId('confusionMatrix');
   target.replaceChildren();
-  const matrix = evaluationReport?.test_metrics?.[modelName]?.confusion_matrix;
+  const matrix = evaluationReport?.test_metrics?.[modelName]?.per_topic?.[topicName]?.confusion_matrix;
   if (!matrix) return;
   const table = node('table', 'matrix-table');
   const head = node('thead');
   const header = node('tr');
-  header.append(node('th', '', 'ACTUAL ↓  /  PREDICTED →'), node('th', '', 'Other topic'), node('th', '', 'Wheat relevant'));
+  header.append(node('th', '', `ACTUAL ↓ / PREDICTED → · ${topicName}`), node('th', '', 'Not tagged'), node('th', '', 'Tagged'));
   head.append(header);
   const body = node('tbody');
-  ['Other topic', 'Wheat relevant'].forEach((label, rowIndex) => {
+  ['Not tagged', 'Tagged'].forEach((label, rowIndex) => {
     const row = node('tr');
     row.append(node('td', '', label));
     matrix[rowIndex].forEach((value, colIndex) => {
@@ -491,6 +526,7 @@ byId('documentInput').addEventListener('change', (event) => uploadFile(event.tar
 byId('documentSearch').addEventListener('input', debounce(loadLibrary));
 byId('historySearch').addEventListener('input', debounce(loadHistory));
 byId('matrixSelect').addEventListener('change', (event) => renderMatrix(event.target.value));
+byId('matrixTopicSelect').addEventListener('change', (event) => renderMatrix(byId('matrixSelect').value, event.target.value));
 byId('modalClose').addEventListener('click', () => { byId('documentModal').hidden = true; });
 byId('documentModal').addEventListener('click', (event) => { if (event.target === byId('documentModal')) byId('documentModal').hidden = true; });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') byId('documentModal').hidden = true; });
