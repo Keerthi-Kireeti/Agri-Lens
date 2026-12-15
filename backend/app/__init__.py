@@ -1,0 +1,1 @@
+"""AgriLens FastAPI application."""

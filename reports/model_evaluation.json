@@ -1,0 +1,553 @@
+{
+  "generated_at": "2026-12-15T04:14:07.408065+00:00",
+  "model_version": "1.0.0",
+  "training_environment": {
+    "python": "3.14.0",
+    "scikit_learn": "1.10.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pyarrow": "26.0.1"
+  },
+  "dataset": {
+    "name": "FAO Data Lab AMIS Wheat Commodity Media Dataset",
+    "url": "https://huggingface.co/datasets/faodl/amis-agri-wheat",
+    "license": "MIT",
+    "annotation_note": "Dataset card describes GPT-5 nano automated annotations.",
+    "target": "wheat commodity relevance (0 = other topic, 1 = wheat relevant)",
+    "language_scope": "Multilingual; language-specific scores are not reported by the source splits."
+  },
+  "split_counts": {
+    "train": 3622,
+    "validation": 759,
+    "test": 762
+  },
+  "class_counts": {
+    "train": {
+      "Other topic": 2163,
+      "Wheat relevant": 1459
+    },
+    "validation": {
+      "Other topic": 486,
+      "Wheat relevant": 273
+    },
+    "test": {
+      "Other topic": 470,
+      "Wheat relevant": 292
+    }
+  },
+  "source_article_id_overlap": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "validation_component_metrics": {
+    "keyword": {
+      "macro_f1": 0.735029,
+      "temperature": 1.25,
+      "reliability_prior": 0.735029
+    },
+    "statistical": {
+      "macro_f1": 0.788797,
+      "temperature": 1.25,
+      "reliability_prior": 0.788797
+    },
+    "contextual": {
+      "macro_f1": 0.858428,
+      "temperature": 0.65,
+      "reliability_prior": 0.858428
+    }
+  },
+  "validation_metrics": {
+    "keyword": {
+      "accuracy": 0.735178,
+      "precision_macro": 0.783307,
+      "recall_macro": 0.790802,
+      "f1_macro": 0.735029,
+      "precision_weighted": 0.841225,
+      "recall_weighted": 0.735178,
+      "f1_weighted": 0.736792,
+      "confusion_matrix": [
+        [
+          288,
+          198
+        ],
+        [
+          3,
+          270
+        ]
+      ],
+      "per_class": {
+        "Other topic": {
+          "precision": 0.9896907216494846,
+          "recall": 0.5925925925925926,
+          "f1-score": 0.7413127413127413,
+          "support": 486.0
+        },
+        "Wheat relevant": {
+          "precision": 0.5769230769230769,
+          "recall": 0.989010989010989,
+          "f1-score": 0.728744939271255,
+          "support": 273.0
+        },
+        "accuracy": 0.7351778656126482,
+        "macro avg": {
+          "precision": 0.7833068992862807,
+          "recall": 0.7908017908017908,
+          "f1-score": 0.7350288402919982,
+          "support": 759.0
+        },
+        "weighted avg": {
+          "precision": 0.84122488896133,
+          "recall": 0.7351778656126482,
+          "f1-score": 0.736792306586357,
+          "support": 759.0
+        }
+      }
+    },
+    "statistical": {
+      "accuracy": 0.798419,
+      "precision_macro": 0.783972,
+      "recall_macro": 0.801655,
+      "f1_macro": 0.788797,
+      "precision_weighted": 0.811695,
+      "recall_weighted": 0.798419,
+      "f1_weighted": 0.801448,
+      "confusion_matrix": [
+        [
+          384,
+          102
+        ],
+        [
+          51,
+          222
+        ]
+      ],
+      "per_class": {
+        "Other topic": {
+          "precision": 0.8827586206896552,
+          "recall": 0.7901234567901234,
+          "f1-score": 0.8338762214983714,
+          "support": 486.0
+        },
+        "Wheat relevant": {
+          "precision": 0.6851851851851852,
+          "recall": 0.8131868131868132,
+          "f1-score": 0.7437185929648241,
+          "support": 273.0
+        },
+        "accuracy": 0.7984189723320159,
+        "macro avg": {
+          "precision": 0.7839719029374201,
+          "recall": 0.8016551349884683,
+          "f1-score": 0.7887974072315977,
+          "support": 759.0
+        },
+        "weighted avg": {
+          "precision": 0.8116946577216442,
+          "recall": 0.7984189723320159,
+          "f1-score": 0.8014479835673326,
+          "support": 759.0
+        }
+      }
+    },
+    "contextual": {
+      "accuracy": 0.86693,
+      "precision_macro": 0.853028,
+      "recall_macro": 0.866391,
+      "f1_macro": 0.858428,
+      "precision_weighted": 0.871652,
+      "recall_weighted": 0.86693,
+      "f1_weighted": 0.868164,
+      "confusion_matrix": [
+        [
+          422,
+          64
+        ],
+        [
+          37,
+          236
+        ]
+      ],
+      "per_class": {
+        "Other topic": {
+          "precision": 0.9193899782135077,
+          "recall": 0.8683127572016461,
+          "f1-score": 0.8931216931216931,
+          "support": 486.0
+        },
+        "Wheat relevant": {
+          "precision": 0.7866666666666666,
+          "recall": 0.8644688644688645,
+          "f1-score": 0.8237347294938918,
+          "support": 273.0
+        },
+        "accuracy": 0.8669301712779973,
+        "macro avg": {
+          "precision": 0.8530283224400872,
+          "recall": 0.8663908108352554,
+          "f1-score": 0.8584282113077925,
+          "support": 759.0
+        },
+        "weighted avg": {
+          "precision": 0.8716515539021932,
+          "recall": 0.8669301712779973,
+          "f1-score": 0.8681643267575432,
+          "support": 759.0
+        }
+      }
+    },
+    "dynamic_fusion": {
+      "accuracy": 0.85639,
+      "precision_macro": 0.842817,
+      "recall_macro": 0.862977,
+      "f1_macro": 0.849176,
+      "precision_weighted": 0.867111,
+      "recall_weighted": 0.85639,
+      "f1_weighted": 0.858433,
+      "confusion_matrix": [
+        [
+          408,
+          78
+        ],
+        [
+          31,
+          242
+        ]
+      ],
+      "per_class": {
+        "Other topic": {
+          "precision": 0.929384965831435,
+          "recall": 0.8395061728395061,
+          "f1-score": 0.8821621621621621,
+          "support": 486.0
+        },
+        "Wheat relevant": {
+          "precision": 0.75625,
+          "recall": 0.8864468864468864,
+          "f1-score": 0.8161888701517707,
+          "support": 273.0
+        },
+        "accuracy": 0.8563899868247694,
+        "macro avg": {
+          "precision": 0.8428174829157176,
+          "recall": 0.8629765296431963,
+          "f1-score": 0.8491755161569664,
+          "support": 759.0
+        },
+        "weighted avg": {
+          "precision": 0.8671111243663735,
+          "recall": 0.8563899868247694,
+          "f1-score": 0.8584326381584244,
+          "support": 759.0
+        }
+      }
+    }
+  },
+  "fusion_parameters": {
+    "confidence_strength": 0.25,
+    "reliability_power": 8.0
+  },
+  "test_metrics": {
+    "contextual_logistic": {
+      "accuracy": 0.833333,
+      "precision_macro": 0.82277,
+      "recall_macro": 0.829875,
+      "f1_macro": 0.825746,
+      "precision_weighted": 0.836201,
+      "recall_weighted": 0.833333,
+      "f1_weighted": 0.83424,
+      "confusion_matrix": [
+        [
+          397,
+          73
+        ],
+        [
+          54,
+          238
+        ]
+      ],
+      "per_class": {
+        "Other topic": {
+          "precision": 0.8802660753880266,
+          "recall": 0.8446808510638298,
+          "f1-score": 0.8621064060803475,
+          "support": 470.0
+        },
+        "Wheat relevant": {
+          "precision": 0.7652733118971061,
+          "recall": 0.815068493150685,
+          "f1-score": 0.7893864013266998,
+          "support": 292.0
+        },
+        "accuracy": 0.8333333333333334,
+        "macro avg": {
+          "precision": 0.8227696936425664,
+          "recall": 0.8298746721072574,
+          "f1-score": 0.8257464037035236,
+          "support": 762.0
+        },
+        "weighted avg": {
+          "precision": 0.8362006069636844,
+          "recall": 0.8333333333333334,
+          "f1-score": 0.8342399475658262,
+          "support": 762.0
+        }
+      }
+    },
+    "contextual_complement_nb": {
+      "accuracy": 0.661417,
+      "precision_macro": 0.6713,
+      "recall_macro": 0.680137,
+      "f1_macro": 0.659305,
+      "precision_weighted": 0.701629,
+      "recall_weighted": 0.661417,
+      "f1_weighted": 0.665572,
+      "confusion_matrix": [
+        [
+          282,
+          188
+        ],
+        [
+          70,
+          222
+        ]
+      ],
+      "per_class": {
+        "Other topic": {
+          "precision": 0.8011363636363636,
+          "recall": 0.6,
+          "f1-score": 0.6861313868613139,
+          "support": 470.0
+        },
+        "Wheat relevant": {
+          "precision": 0.5414634146341464,
+          "recall": 0.7602739726027398,
+          "f1-score": 0.6324786324786325,
+          "support": 292.0
+        },
+        "accuracy": 0.6614173228346457,
+        "macro avg": {
+          "precision": 0.6712998891352551,
+          "recall": 0.6801369863013699,
+          "f1-score": 0.6593050096699732,
+          "support": 762.0
+        },
+        "weighted avg": {
+          "precision": 0.7016291443336766,
+          "recall": 0.6614173228346457,
+          "f1-score": 0.6655715387251683,
+          "support": 762.0
+        }
+      }
+    },
+    "contextual_linear_svm": {
+      "accuracy": 0.833333,
+      "precision_macro": 0.822826,
+      "recall_macro": 0.828578,
+      "f1_macro": 0.825341,
+      "precision_weighted": 0.835463,
+      "recall_weighted": 0.833333,
+      "f1_weighted": 0.834069,
+      "confusion_matrix": [
+        [
+          399,
+          71
+        ],
+        [
+          56,
+          236
+        ]
+      ],
+      "per_class": {
+        "Other topic": {
+          "precision": 0.8769230769230769,
+          "recall": 0.8489361702127659,
+          "f1-score": 0.8627027027027027,
+          "support": 470.0
+        },
+        "Wheat relevant": {
+          "precision": 0.7687296416938111,
+          "recall": 0.8082191780821918,
+          "f1-score": 0.7879799666110183,
+          "support": 292.0
+        },
+        "accuracy": 0.8333333333333334,
+        "macro avg": {
+          "precision": 0.8228263593084439,
+          "recall": 0.8285776741474788,
+          "f1-score": 0.8253413346568605,
+          "support": 762.0
+        },
+        "weighted avg": {
+          "precision": 0.8354631253654056,
+          "recall": 0.8333333333333334,
+          "f1-score": 0.8340687933342357,
+          "support": 762.0
+        }
+      }
+    },
+    "keyword_logistic": {
+      "accuracy": 0.700787,
+      "precision_macro": 0.778839,
+      "recall_macro": 0.756798,
+      "f1_macro": 0.699595,
+      "precision_weighted": 0.829544,
+      "recall_weighted": 0.700787,
+      "f1_weighted": 0.695175,
+      "confusion_matrix": [
+        [
+          243,
+          227
+        ],
+        [
+          1,
+          291
+        ]
+      ],
+      "per_class": {
+        "Other topic": {
+          "precision": 0.9959016393442623,
+          "recall": 0.5170212765957447,
+          "f1-score": 0.680672268907563,
+          "support": 470.0
+        },
+        "Wheat relevant": {
+          "precision": 0.5617760617760618,
+          "recall": 0.9965753424657534,
+          "f1-score": 0.7185185185185186,
+          "support": 292.0
+        },
+        "accuracy": 0.7007874015748031,
+        "macro avg": {
+          "precision": 0.778838850560162,
+          "recall": 0.7567983095307491,
+          "f1-score": 0.6995953937130408,
+          "support": 762.0
+        },
+        "weighted avg": {
+          "precision": 0.8295438064703587,
+          "recall": 0.7007874015748031,
+          "f1-score": 0.695175031225672,
+          "support": 762.0
+        }
+      }
+    },
+    "statistical_random_forest": {
+      "accuracy": 0.751969,
+      "precision_macro": 0.748012,
+      "recall_macro": 0.761972,
+      "f1_macro": 0.747352,
+      "precision_weighted": 0.773166,
+      "recall_weighted": 0.751969,
+      "f1_weighted": 0.75533,
+      "confusion_matrix": [
+        [
+          338,
+          132
+        ],
+        [
+          57,
+          235
+        ]
+      ],
+      "per_class": {
+        "Other topic": {
+          "precision": 0.8556962025316456,
+          "recall": 0.7191489361702128,
+          "f1-score": 0.7815028901734105,
+          "support": 470.0
+        },
+        "Wheat relevant": {
+          "precision": 0.6403269754768393,
+          "recall": 0.8047945205479452,
+          "f1-score": 0.7132018209408194,
+          "support": 292.0
+        },
+        "accuracy": 0.7519685039370079,
+        "macro avg": {
+          "precision": 0.7480115890042425,
+          "recall": 0.761971728359079,
+          "f1-score": 0.7473523555571149,
+          "support": 762.0
+        },
+        "weighted avg": {
+          "precision": 0.7731662625053944,
+          "recall": 0.7519685039370079,
+          "f1-score": 0.7553297770291629,
+          "support": 762.0
+        }
+      }
+    },
+    "dynamic_fusion": {
+      "accuracy": 0.834646,
+      "precision_macro": 0.82539,
+      "recall_macro": 0.839369,
+      "f1_macro": 0.829369,
+      "precision_weighted": 0.843696,
+      "recall_weighted": 0.834646,
+      "f1_weighted": 0.836378,
+      "confusion_matrix": [
+        [
+          385,
+          85
+        ],
+        [
+          41,
+          251
+        ]
+      ],
+      "per_class": {
+        "Other topic": {
+          "precision": 0.903755868544601,
+          "recall": 0.8191489361702128,
+          "f1-score": 0.859375,
+          "support": 470.0
+        },
+        "Wheat relevant": {
+          "precision": 0.7470238095238095,
+          "recall": 0.8595890410958904,
+          "f1-score": 0.7993630573248408,
+          "support": 292.0
+        },
+        "accuracy": 0.8346456692913385,
+        "macro avg": {
+          "precision": 0.8253898390342053,
+          "recall": 0.8393689886330515,
+          "f1-score": 0.8293690286624205,
+          "support": 762.0
+        },
+        "weighted avg": {
+          "precision": 0.8436958144316469,
+          "recall": 0.8346456692913385,
+          "f1-score": 0.8363782975575506,
+          "support": 762.0
+        }
+      }
+    }
+  },
+  "fusion_weight_summary": {
+    "keyword": {
+      "mean": 0.154522,
+      "min": 0.133632,
+      "max": 0.18916
+    },
+    "statistical": {
+      "mean": 0.275138,
+      "min": 0.236087,
+      "max": 0.332679
+    },
+    "contextual": {
+      "mean": 0.570341,
+      "min": 0.490922,
+      "max": 0.62251
+    }
+  },
+  "algorithm_details": {
+    "contextual_logistic": "word and character TF-IDF features with Logistic Regression",
+    "contextual_complement_nb": "word TF-IDF features with Complement Naive Bayes",
+    "contextual_linear_svm": "word and character TF-IDF features with Linear SVM",
+    "keyword_logistic": "reviewed multilingual agricultural keyword counts and presence indicators with Logistic Regression",
+    "statistical_random_forest": "document length, lexical diversity, punctuation, digit, and keyword density features with Random Forest",
+    "dynamic_fusion": "per-record entropy confidence weights over keyword, statistical, and contextual streams"
+  }
+}

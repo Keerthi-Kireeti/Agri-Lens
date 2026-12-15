@@ -1,0 +1,13 @@
+services:
+  agrilens:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - agrilens-data:/app/data
+      - agrilens-uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  agrilens-data:
+  agrilens-uploads:

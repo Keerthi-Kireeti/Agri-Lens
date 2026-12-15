@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2">
+  <meta name="description" content="Agricultural text analysis with measurable, dynamic feature fusion.">
+  <title>AgriLens — Agricultural text intelligence</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="AgriLens dashboard home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27V13m0 6c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-4c0-5 3-8 8-8 0 5-3 8-8 8Z"/><path d="M7 27h18"/></svg></span>
+        <span><strong>agrilens</strong><small>FIELD INTELLIGENCE</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">⌂</span><span>Overview</span></button>
+        <button class="nav-item" data-page="analyze"><span class="nav-icon">✳</span><span>Analyze text</span><span class="nav-badge">AI</span></button>
+        <button class="nav-item" data-page="documents"><span class="nav-icon">▤</span><span>Knowledge library</span></button>
+        <button class="nav-item" data-page="history"><span class="nav-icon">◷</span><span>History</span></button>
+        <button class="nav-item" data-page="evaluation"><span class="nav-icon">⌁</span><span>Model evaluation</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="scope-card"><span class="scope-icon">✦</span><div><strong>Wheat intelligence</strong><p>Commodity relevance · 2 classes</p></div><span class="online-dot"></span></div>
+        <div class="sidebar-user"><span class="avatar">AG</span><span><strong>Agri workspace</strong><small>Local environment</small></span><span class="more">···</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-sep">/</span><strong id="crumb">Overview</strong></div>
+        <div class="top-actions"><span class="today" id="today"></span><span class="top-divider"></span><span class="system-state"><i id="healthDot"></i><span id="healthText">Connecting</span></span></div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page active" id="page-overview">
+          <div class="page-heading overview-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>AGRICULTURAL TEXT INTELLIGENCE</div><h1>Good work starts<br><span>with a clearer signal.</span></h1><p class="lede">Explore wheat commodity relevance across agricultural text, with every prediction grounded in visible features.</p></div>
+            <button class="button button-primary" data-go="analyze"><span>＋</span> New analysis</button>
+          </div>
+          <div class="stat-grid">
+            <article class="stat-card"><div class="stat-top"><span>Total analyses</span><span class="stat-symbol green">✳</span></div><strong id="statTotal">—</strong><small>Saved to this workspace</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Wheat relevant</span><span class="stat-symbol wheat">◈</span></div><strong id="statWheat">—</strong><small>Predicted category</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Documents</span><span class="stat-symbol blue">▤</span></div><strong id="statDocuments">—</strong><small>In your knowledge library</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Test macro F1</span><span class="stat-symbol violet">⌁</span></div><strong id="statF1">—</strong><small id="statF1Caption">Held-out evaluation</small></article>
+          </div>
+
+          <div class="section-row"><div><div class="section-kicker">YOUR WORKSPACE</div><h2>Activity at a glance</h2></div><button class="text-button" data-go="history">View history <span>↗</span></button></div>
+          <div class="dashboard-grid">
+            <article class="card recent-card"><div class="card-head"><div><h3>Recent classifications</h3><p>The latest signals from your workspace</p></div><span class="live-pill"><i></i> LIVE</span></div><div id="recentList" class="recent-list"><div class="empty-state">No classifications yet. Analyze a text or upload a document to get started.</div></div></article>
+            <article class="card split-card"><div class="card-head"><div><h3>Category split</h3><p>Workspace predictions</p></div><span class="subtle-icon">◉</span></div><div class="donut-wrap"><div class="donut" id="categoryDonut"><div class="donut-center"><strong id="donutTotal">0</strong><span>ANALYSES</span></div></div></div><div class="legend-list"><div><i class="legend-mark mark-wheat"></i><span>Wheat relevant</span><strong id="legendWheat">0</strong></div><div><i class="legend-mark mark-other"></i><span>Other topic</span><strong id="legendOther">0</strong></div></div></article>
+          </div>
+          <div class="bottom-callout"><div class="callout-mark">✳</div><div><strong>Three signals, one thoughtful read.</strong><p>Keyword, statistical, and contextual models each weigh in. Their contribution shifts with the text you analyze.</p></div><button class="text-button" data-go="analyze">Explore feature fusion <span>↗</span></button></div>
+        </section>
+
+        <section class="page" id="page-analyze">
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>CLASSIFICATION STUDIO</div><h1>Read the field.</h1><p class="lede">Classify agricultural text for wheat commodity relevance and inspect the signals behind the result.</p></div></div>
+          <div class="analysis-layout">
+            <div class="card input-card"><div class="card-head"><div><h3>Text to analyze</h3><p>Paste a news excerpt or field note</p></div><span class="input-type">TEXT</span></div>
+              <label class="sr-only" for="analysisText">Text to analyze</label><textarea id="analysisText" maxlength="100000" placeholder="Add an agricultural news excerpt, report section, or field note…"></textarea>
+              <div class="input-meta"><span id="charCount">0 / 100,000 characters</span><span>Analysis is saved to your local history</span></div>
+              <div class="input-footer"><div class="helper-note"><span>i</span> Prediction scope: wheat commodity relevance</div><button class="button button-primary" id="classifyButton"><span class="button-icon">✳</span> Analyze text</button></div>
+              <div class="error-message" id="analysisError" role="alert"></div>
+            </div>
+            <div class="card scope-panel"><div class="scope-ornament">✳</div><div class="section-kicker">ABOUT THIS MODEL</div><h3>One clear question.<br><span>Two useful answers.</span></h3><p>The classifier identifies whether a text chunk is primarily about wheat commodity topics such as production, trade, prices, supply, and demand.</p><div class="scope-divider"></div><div class="category-mini"><span class="category-chip wheat-chip">01</span><div><strong>Wheat relevant</strong><small>Primarily about wheat</small></div></div><div class="category-mini"><span class="category-chip other-chip">02</span><div><strong>Other topic</strong><small>Not primarily about wheat</small></div></div><a class="inline-link" href="#evaluation" data-go="evaluation">View measured model evaluation <span>↗</span></a></div>
+          </div>
+          <div class="result-area" id="resultArea" hidden></div>
+        </section>
+
+        <section class="page" id="page-documents">
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>KNOWLEDGE LIBRARY</div><h1>Keep good work close.</h1><p class="lede">Upload, classify, and search your agricultural documents in one local library.</p></div><label class="button button-primary upload-top" for="documentInput">＋ Upload document</label></div>
+          <div class="card upload-card" id="dropZone"><input id="documentInput" type="file" accept=".txt,.pdf,.docx" hidden><span class="upload-icon">⇧</span><div><h3>Drop a document here</h3><p>or <label for="documentInput" class="browse-link">browse files</label> · TXT, PDF, DOCX · up to 10 MB</p></div><span class="upload-lock">Local storage</span><div class="error-message" id="uploadError" role="alert"></div></div>
+          <div class="library-toolbar"><div><div class="section-kicker">YOUR FILES</div><h2>Document library <span class="count-tag" id="documentCount">0</span></h2></div><div class="searchbox"><span>⌕</span><input id="documentSearch" type="search" placeholder="Search documents or their text…" aria-label="Search documents"></div></div>
+          <div class="card table-card"><div class="table-scroll"><table><thead><tr><th>DOCUMENT</th><th>TEXT LENGTH</th><th>ADDED</th><th></th></tr></thead><tbody id="documentRows"><tr><td colspan="4" class="empty-table">Your library is ready for its first document.</td></tr></tbody></table></div></div>
+          <div class="retrieval-area" id="retrievalArea"></div>
+        </section>
+
+        <section class="page" id="page-history">
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>WORKSPACE RECORD</div><h1>Every signal, in view.</h1><p class="lede">Review past predictions and the sample-specific feature weights that informed each one.</p></div></div>
+          <div class="library-toolbar"><div><div class="section-kicker">CLASSIFICATIONS</div><h2>Analysis history <span class="count-tag" id="historyCount">0</span></h2></div><div class="searchbox"><span>⌕</span><input id="historySearch" type="search" placeholder="Search analyzed text…" aria-label="Search analysis history"></div></div>
+          <div id="historyList" class="history-list"><div class="card empty-state">No analyses to show. Your saved predictions will appear here.</div></div>
+        </section>
+
+        <section class="page" id="page-evaluation">
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>MODEL TRANSPARENCY</div><h1>Evidence over guesswork.</h1><p class="lede">Measured results from a held-out test set, with the dataset scope and labeling method made explicit.</p></div><a class="button button-quiet" href="/reports/model_evaluation.md" id="reportLink" target="_blank" rel="noopener">↗ Full report</a></div>
+          <div class="evaluation-note" id="annotationNotice"><span class="note-mark">i</span><div><strong>Know what the labels mean.</strong><p>The dataset card describes automated wheat-relevance annotations. Scores reflect agreement with these source labels, not human adjudication.</p></div></div>
+          <div class="stat-grid eval-stats"><article class="stat-card"><div class="stat-top"><span>Test records</span><span class="stat-symbol blue">▤</span></div><strong id="evalTestSize">—</strong><small>Untouched test split</small></article><article class="stat-card"><div class="stat-top"><span>Accuracy</span><span class="stat-symbol green">✓</span></div><strong id="evalAccuracy">—</strong><small>Dynamic feature fusion</small></article><article class="stat-card"><div class="stat-top"><span>Macro precision</span><span class="stat-symbol wheat">⌕</span></div><strong id="evalPrecision">—</strong><small>Dynamic feature fusion</small></article><article class="stat-card"><div class="stat-top"><span>Macro recall</span><span class="stat-symbol violet">⌁</span></div><strong id="evalRecall">—</strong><small>Dynamic feature fusion</small></article></div>
+          <div class="evaluation-grid"><article class="card chart-card"><div class="card-head"><div><h3>Algorithm comparison</h3><p>Accuracy and macro F1 on the test split</p></div><div class="chart-legend"><span><i class="legend-mark mark-other"></i>Accuracy</span><span><i class="legend-mark mark-wheat"></i>Macro F1</span></div></div><div id="comparisonChart" class="comparison-chart"></div></article><article class="card fusion-report-card"><div class="card-head"><div><h3>Sample-dependent fusion</h3><p>Average share of the held-out test records</p></div><span class="fusion-token">DYNAMIC</span></div><div id="fusionReportWeights" class="fusion-report-weights"></div><div class="fusion-caption">Each record receives its own weights. The ranges below show how much each model’s share changed across the test set.</div></article></div>
+          <div class="section-row evaluation-section"><div><div class="section-kicker">ERROR PROFILE</div><h2>Confusion matrix</h2></div><div class="select-wrap"><label for="matrixSelect">Model</label><select id="matrixSelect"></select></div></div>
+          <article class="card matrix-card"><div id="confusionMatrix"></div><div class="matrix-footnote"><span>Rows show actual labels.</span><span>Columns show predicted labels.</span></div></article>
+          <div class="dataset-footnote" id="datasetFootnote"></div>
+        </section>
+      </div>
+      <footer class="footer"><span>AGRILENS <i>·</i> LOCAL FIELD INTELLIGENCE</span><span id="modelFooter">Model status unavailable</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="documentModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close document">×</button><div class="section-kicker">DOCUMENT PREVIEW</div><h2 id="modalTitle"></h2><div class="modal-meta" id="modalMeta"></div><pre id="modalText"></pre><a class="button button-quiet" id="modalDownload" href="#">Download original ↗</a></section></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="504" viewBox="0 0 1120 504">
+<rect width="100%" height="100%" fill="#f6f8f4"/>
+<text x="44" y="48" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#173e32">Held-out model comparison</text>
+<text x="44" y="76" font-family="Arial,sans-serif" font-size="14" fill="#5d7167">Accuracy and macro F1 on the untouched test split</text>
+<line x1="260.0" y1="92" x2="260.0" y2="470" stroke="#dce5dd"/>
+<text x="260.0" y="492" text-anchor="middle" font-family="Arial" font-size="12" fill="#64786e">0%</text>
+<line x1="396.0" y1="92" x2="396.0" y2="470" stroke="#dce5dd"/>
+<text x="396.0" y="492" text-anchor="middle" font-family="Arial" font-size="12" fill="#64786e">20%</text>
+<line x1="532.0" y1="92" x2="532.0" y2="470" stroke="#dce5dd"/>
+<text x="532.0" y="492" text-anchor="middle" font-family="Arial" font-size="12" fill="#64786e">40%</text>
+<line x1="668.0" y1="92" x2="668.0" y2="470" stroke="#dce5dd"/>
+<text x="668.0" y="492" text-anchor="middle" font-family="Arial" font-size="12" fill="#64786e">60%</text>
+<line x1="804.0" y1="92" x2="804.0" y2="470" stroke="#dce5dd"/>
+<text x="804.0" y="492" text-anchor="middle" font-family="Arial" font-size="12" fill="#64786e">80%</text>
+<line x1="940.0" y1="92" x2="940.0" y2="470" stroke="#dce5dd"/>
+<text x="940.0" y="492" text-anchor="middle" font-family="Arial" font-size="12" fill="#64786e">100%</text>
+<text x="244" y="132" text-anchor="end" font-family="Arial" font-size="14" fill="#193a31">Dynamic Fusion</text>
+<rect x="260" y="108" width="567.56" height="15" rx="7" fill="#93b681"/>
+<text x="835.6" y="120" font-family="Arial" font-size="12" fill="#38564a">83.5%</text>
+<rect x="260" y="130" width="563.97" height="15" rx="7" fill="#14775b"/>
+<text x="832.0" y="142" font-family="Arial" font-size="12" fill="#38564a">82.9%</text>
+<text x="244" y="190" text-anchor="end" font-family="Arial" font-size="14" fill="#193a31">Contextual Logistic</text>
+<rect x="260" y="166" width="566.67" height="15" rx="7" fill="#93b681"/>
+<text x="834.7" y="178" font-family="Arial" font-size="12" fill="#38564a">83.3%</text>
+<rect x="260" y="188" width="561.51" height="15" rx="7" fill="#14775b"/>
+<text x="829.5" y="200" font-family="Arial" font-size="12" fill="#38564a">82.6%</text>
+<text x="244" y="248" text-anchor="end" font-family="Arial" font-size="14" fill="#193a31">Contextual Linear Svm</text>
+<rect x="260" y="224" width="566.67" height="15" rx="7" fill="#93b681"/>
+<text x="834.7" y="236" font-family="Arial" font-size="12" fill="#38564a">83.3%</text>
+<rect x="260" y="246" width="561.23" height="15" rx="7" fill="#14775b"/>
+<text x="829.2" y="258" font-family="Arial" font-size="12" fill="#38564a">82.5%</text>
+<text x="244" y="306" text-anchor="end" font-family="Arial" font-size="14" fill="#193a31">Statistical Random Forest</text>
+<rect x="260" y="282" width="511.34" height="15" rx="7" fill="#93b681"/>
+<text x="779.3" y="294" font-family="Arial" font-size="12" fill="#38564a">75.2%</text>
+<rect x="260" y="304" width="508.20" height="15" rx="7" fill="#14775b"/>
+<text x="776.2" y="316" font-family="Arial" font-size="12" fill="#38564a">74.7%</text>
+<text x="244" y="364" text-anchor="end" font-family="Arial" font-size="14" fill="#193a31">Keyword Logistic</text>
+<rect x="260" y="340" width="476.54" height="15" rx="7" fill="#93b681"/>
+<text x="744.5" y="352" font-family="Arial" font-size="12" fill="#38564a">70.1%</text>
+<rect x="260" y="362" width="475.72" height="15" rx="7" fill="#14775b"/>
+<text x="743.7" y="374" font-family="Arial" font-size="12" fill="#38564a">70.0%</text>
+<text x="244" y="422" text-anchor="end" font-family="Arial" font-size="14" fill="#193a31">Contextual Complement Nb</text>
+<rect x="260" y="398" width="449.76" height="15" rx="7" fill="#93b681"/>
+<text x="717.8" y="410" font-family="Arial" font-size="12" fill="#38564a">66.1%</text>
+<rect x="260" y="420" width="448.33" height="15" rx="7" fill="#14775b"/>
+<text x="716.3" y="432" font-family="Arial" font-size="12" fill="#38564a">65.9%</text>
+<text x="260" y="500" font-family="Arial" font-size="12" fill="#64786e">Light green: accuracy   Dark green: macro F1</text>
+</svg>
